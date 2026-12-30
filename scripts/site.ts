@@ -171,7 +171,8 @@ const pages = {
   },
   privacy: {
     title: "Privacy - LayoutGauge",
-    description: "LayoutGauge doesn't collect anything.",
+    description:
+      "LayoutGauge sends nothing to us or to anyone else. What it reads, keeps and copies.",
     content: await plainPage("PRIVACY.md"),
   },
 };
