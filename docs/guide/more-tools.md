@@ -1,8 +1,18 @@
-# Draw, align and use guides
+# Draw, align and look closer
+
+Point at a tool in the bar to see what it does. Click it to turn it on, and click it again to turn it off. When no measuring tool is on, the page works normally.
 
 ## Draw a box or a line
 
-Press `D` and drag. Press `D` again to switch between a box and a line. Hold `Shift` to keep a line straight. The arrow keys move the end by 1 px, or by 10 px with `Shift`.
+Press `D` for a box or `I` for a line, then drag. Hold `Shift` to keep a line straight. The arrow keys move the end by 1 px, or by 10 px with `Shift`.
+
+## Check both directions with the crosshair
+
+Press `X`. One line crosses the whole window from left to right and another from top to bottom, and both follow the pointer. The numbers at the edges are the position on the page. The crosshair works alone or together with any other tool. It can't follow the pointer inside an embedded frame while no measuring tool is on.
+
+## Enlarge the page
+
+Press `Z`. The magnifier follows the pointer and shows real screen pixels, together with the measuring lines. Press `+` or `-` to change how much it enlarges. It works in the installed extension, not in the ruler on the website.
 
 ## Check alignment
 

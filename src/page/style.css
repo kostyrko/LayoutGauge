@@ -23,10 +23,10 @@
 .shield.draw {
   touch-action: none;
 }
-.paused .shield {
+.hands-off .shield {
   pointer-events: none;
 }
-svg {
+.root > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -109,6 +109,13 @@ text {
   stroke-width: 4;
   paint-order: stroke;
 }
+text.off {
+  fill: #b3261e;
+  font-size: 14px;
+}
+text.right {
+  fill: #137333;
+}
 
 .badge,
 .tag,
@@ -138,7 +145,7 @@ text {
 .tag {
   max-width: 340px;
   padding: 3px 8px;
-  background: #202124;
+  background: #121a26;
   border: 1px solid #fff9;
   white-space: nowrap;
   overflow: hidden;
@@ -148,14 +155,14 @@ text {
 .bar,
 .panel {
   pointer-events: auto;
-  background: #1f2024;
-  border: 1px solid #ffffff52;
+  background: #121a26;
+  border: 1px solid #4a5d78;
   box-shadow:
     0 1px 3px #0006,
     0 8px 28px #0006;
 }
 .card {
-  width: 340px;
+  width: 350px;
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
   overflow: auto;
@@ -176,7 +183,7 @@ text {
   font-variant-numeric: tabular-nums;
 }
 .quiet {
-  color: #c4c7cc;
+  color: #b6c4d8;
   font-size: 12px;
 }
 
@@ -215,7 +222,7 @@ text {
   overflow-wrap: anywhere;
 }
 .size {
-  color: #c4c7cc;
+  color: #b6c4d8;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -227,6 +234,21 @@ text {
   gap: 6px;
   margin-top: 10px;
 }
+.repeat {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff24;
+  overflow-wrap: anywhere;
+}
+.repeat .row {
+  margin-top: 6px;
+}
+.actions button {
+  padding-inline: 7px;
+}
+.actions kbd {
+  margin-left: 4px;
+}
 .actions .plain {
   margin-left: auto;
 }
@@ -235,18 +257,18 @@ button {
   color: #fff;
   min-height: 28px;
   padding: 3px 9px;
-  background: #3a3c42;
+  background: #243044;
   border: 1px solid #ffffff3d;
   border-radius: 7px;
   cursor: pointer;
 }
 button:hover {
-  background: #50535a;
+  background: #33435c;
 }
 button.plain {
   min-height: 24px;
   padding: 2px 6px;
-  color: #a8c7fa;
+  color: #57dcea;
   background: none;
   border-color: transparent;
 }
@@ -256,12 +278,12 @@ button.plain:hover {
 button[aria-pressed="true"],
 button[aria-checked="true"],
 button.main {
-  color: #1f2024;
-  background: #a8c7fa;
-  border-color: #a8c7fa;
+  color: #0d1520;
+  background: #57dcea;
+  border-color: #57dcea;
 }
 button.main:hover {
-  background: #c5dafc;
+  background: #8be8f1;
 }
 kbd {
   margin-left: 6px;
@@ -354,7 +376,7 @@ textarea {
 }
 .switcher button[aria-pressed="true"] {
   color: #fff;
-  background: #4a4d54;
+  background: #33435c;
   font-weight: 600;
 }
 
@@ -402,7 +424,7 @@ dl {
   margin: 8px 0 0;
 }
 dt {
-  color: #d2d5da;
+  color: #c5d1e2;
 }
 dd {
   margin: 0;
@@ -421,23 +443,225 @@ h3 {
   background: var(--color);
 }
 
+/* What is off, as a list. Each one is a button that shows it on the page. */
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 172px;
+  margin-top: 8px;
+  overflow: auto;
+}
+.found > * {
+  flex: none;
+}
+.found > button {
+  display: grid;
+  padding: 6px 10px;
+  text-align: left;
+}
+.found > button span {
+  font-size: 12px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.steps {
+  margin: 0 0 6px;
+}
+.steps output {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.panel.scan {
+  top: 12px;
+  left: auto;
+  right: 12px;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  /* The bar stays free below it. */
+  max-height: calc(100vh - 140px);
+}
+.scan .found {
+  flex: 0 1 auto;
+  max-height: none;
+  min-height: 60px;
+}
+.scan .quiet {
+  margin-top: 6px;
+}
+.scan .problem {
+  color: #fdd663;
+}
+
+/* Every tool shows its icon and name, so nobody has to click to find out what is there. */
 .bar {
   left: 50%;
   bottom: 12px;
   transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: min(500px, 100vw - 16px);
-  padding: 6px 8px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  border-radius: 16px;
 }
-/* On its own line, so the buttons stay put while the hint changes. */
-.hint {
-  order: -1;
-  flex-basis: 100%;
+/* On its own line, so the buttons stay put while the text changes. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin-bottom: 6px;
+  padding-inline: 8px;
+}
+/* The text must not make the bar wider than its buttons. */
+.hint,
+.about {
+  flex: 1;
+  width: 0;
   text-align: center;
+}
+.about b {
+  color: #57dcea;
+}
+.about kbd {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid #4a5d78;
+  border-radius: 5px;
+  opacity: 1;
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.zoom button {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+}
+.zoom output {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tools,
+.group {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.group + .group {
+  margin-left: 6px;
+  padding-left: 7px;
+  border-left: 1px solid #35445a;
+}
+.tool {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 64px;
+  min-height: 50px;
+  padding: 5px 6px 4px;
+  color: #dbe6f5;
+  background: none;
+  border-color: transparent;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.group:last-child .tool {
+  min-width: 48px;
+}
+.tool > * {
+  pointer-events: none;
+}
+.tool:hover {
+  color: #fff;
+  background: #243044;
+}
+.tool[aria-pressed="true"]:hover {
+  color: #0d1520;
+  background: #8be8f1;
+}
+.tool[aria-disabled="true"] {
+  color: #8193ad;
+  background: none;
+  cursor: default;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 900px) {
+  .tools {
+    flex-wrap: wrap;
+  }
+  .group {
+    display: contents;
+  }
+  .tool,
+  .group:last-child .tool {
+    min-width: 54px;
+    min-height: 44px;
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+}
+
+.crosshair {
+  stroke: #00707c;
+  fill: none;
+  shape-rendering: crispEdges;
+}
+text.coord {
+  fill: #00545e;
+}
+/* The lens draws the measuring lines itself, so they must not be in the picture as well. */
+.capturing .drawing,
+.capturing .lens,
+.capturing .badge,
+.capturing .tag {
+  visibility: hidden;
+}
+.lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px #57dcea,
+    0 0 0 4px #121a26,
+    0 8px 28px #0008;
+  pointer-events: none;
+}
+.lens canvas,
+.lens svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lens svg * {
+  vector-effect: non-scaling-stroke;
+}
+.lens text {
+  display: none;
 }
 .panel {
   left: 50%;
@@ -477,6 +701,12 @@ h3 {
   color: #fff;
   font-weight: 600;
 }
+.help .row {
+  margin-top: 4px;
+}
+.help a {
+  color: #57dcea;
+}
 .panel.guides {
   top: 12px;
   left: auto;
@@ -515,8 +745,8 @@ h3 {
   top: 12px;
   left: 12px;
   padding: 8px 12px;
-  background: #1f2024;
-  border: 1px solid #ffffff52;
+  background: #121a26;
+  border: 1px solid #4a5d78;
   border-radius: 12px;
 }
 .legend div::before {
@@ -538,4 +768,20 @@ h3 {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* A screenshot holds the page, the lines and the result, without the controls. */
+.shooting .bar,
+.shooting .panel,
+.shooting .legend,
+.shooting .lens,
+.shooting .actions,
+.shooting .repeat,
+.shooting .target,
+.shooting .switcher,
+.shooting .picked button {
+  display: none !important;
+}
+.no-pictures [data-do="screenshot"] {
+  display: none;
 }

@@ -20,3 +20,11 @@ Worked out by hand from `control.css`. They must never be copied from LayoutGaug
 | `#box-border` content           | 200 − 42, 80 − 28                            | 158 × 52                             |
 | `#flex`                         | gap 8 px between rows, 14 px between columns | row, wrap, center, flex-end          |
 | `#grid`                         | 300 − 100 − 20                               | columns 100px 180px                  |
+
+## Rows and the page scan
+
+| Page and elements          | Working                                                | Expected                               |
+| -------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| `row.html`, `#cards`       | gap 16, and 4 px more margin before the fourth         | 16, 16, 20 and 16 px across            |
+| `row.html`, `#wrapped`     | three tiles need 3 × 100 + 2 × 16 = 332 of 340 px      | 16, 16 and 16 px across, 24 px down    |
+| `scan.html`, scale of 4 px | 8 and 16 are on it. 13 is not. Nothing else has a size | 13 px padding, left and right, 2 times |

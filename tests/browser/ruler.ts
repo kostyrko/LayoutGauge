@@ -71,6 +71,13 @@ export class Ruler {
   get hint() {
     return this.page.locator("layoutgauge-ruler .hint");
   }
+  /** A button in the bar at the bottom. */
+  tool(name: string) {
+    return this.host.getByRole("toolbar").getByRole("button", { name, exact: true });
+  }
+  get about() {
+    return this.page.locator("layoutgauge-ruler .about");
+  }
   get tag() {
     return this.page.locator("layoutgauge-ruler .tag");
   }
@@ -127,6 +134,8 @@ export const test = base.extend<{ context: BrowserContext; ruler: Ruler }>({
     await expect
       .poll(() => worker.evaluate(() => chrome.action.onClicked.hasListeners()))
       .toBe(true);
+    // The introduction has its own test. Here it would open beside every ruler.
+    await worker.evaluate(() => chrome.storage.local.set({ welcomeHidden: true }));
     await use(context);
     await context.close();
   },

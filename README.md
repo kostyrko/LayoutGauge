@@ -67,7 +67,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `src/page/session.ts` | Holds the state, and connects input, measuring and drawing                                                        |
 | `src/page/`           | Finding elements, reading styles, drawing, cards and settings                                                     |
 | `src/cli/`            | The command and the agent server. They open Chrome and use the same measuring code as the extension.              |
-| `src/background.ts`   | Injects the ruler when you click the icon                                                                         |
+| `src/background.ts`   | Injects the ruler when you click the icon, and takes the picture for the magnifier and the screenshot             |
 | `tests/control-page/` | A page whose correct numbers are [worked out by hand](tests/control-page/expected.md)                             |
 | `site/`               | The website. `scripts/site.ts` adds the pages from `docs/`, so the guide has one source.                          |
 | `docs/decisions/`     | Why things are built this way                                                                                     |
@@ -76,11 +76,11 @@ The extension has no runtime libraries. The command uses `playwright-core` to dr
 
 ### Permissions
 
-| Permission  | Why                                                         |
-| ----------- | ----------------------------------------------------------- |
-| `activeTab` | Reads the current page, only after you open the ruler there |
-| `scripting` | Adds the ruler to that page                                 |
-| `storage`   | Remembers your last target, open sections and guides        |
+| Permission  | Why                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab` | Reads the current page, only after you open the ruler there. The magnifier uses it to take a picture of the visible part. |
+| `scripting` | Adds the ruler to that page                                                                                               |
+| `storage`   | Remembers your last target, open sections, guides, zoom and whether to show the introduction                              |
 
 ## Licence
 

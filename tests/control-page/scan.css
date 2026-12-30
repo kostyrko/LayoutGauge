@@ -1,0 +1,41 @@
+body {
+  margin: 0;
+  font:
+    16px / 24px Arial,
+    sans-serif;
+}
+/* Centred: the browser works out 339.5 px on each side at 1280 px, which nobody chose. */
+main {
+  width: 601px;
+  margin: 0 auto;
+}
+.box {
+  margin: 8px;
+  padding: 16px;
+}
+.odd {
+  padding: 0 13px;
+  background: #ffe0c2;
+}
+#odd-2 {
+  margin-top: 1200px;
+}
+.percent {
+  padding-left: 7%;
+}
+.reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+}
+/* The items stay on one line, so the gap between rows separates nothing. */
+.one-line {
+  display: flex;
+  gap: 13px 8px;
+}
+.hidden {
+  display: none;
+  padding: 13px;
+}

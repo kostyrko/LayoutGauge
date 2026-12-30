@@ -19,6 +19,7 @@ const GUIDE = [
   "check-a-target",
   "copy-a-result",
   "margins-and-padding",
+  "rows-and-pages",
   "more-tools",
 ];
 
@@ -40,6 +41,8 @@ function pageLink(href: string) {
   if (/^https?:/.test(href)) return href;
   const [, name = "", hash = ""] = /([^/]*?)(?:\.md)?(#.*)?$/.exec(href) ?? [];
   if (href.endsWith("guide/README.md")) return "guide.html";
+  // For developers, who are in the repository anyway.
+  if (name === "agents-and-ci") return `${repo}/blob/HEAD/docs/agents-and-ci.md${hash}`;
   if (GUIDE.includes(name)) return `guide.html${hash || `#${name}`}`;
   return `${name.toLowerCase()}.html${hash}`;
 }
