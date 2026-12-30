@@ -2,24 +2,39 @@
   "name": "layoutgauge",
   "version": "1.0.0",
   "description": "Check spacing on web pages from the command line, CI or an AI assistant: exact numbers from the browser, the same rules every time, and no measuring script to write.",
+  "keywords": [
+    "spacing",
+    "layout",
+    "measure",
+    "pixel",
+    "css",
+    "visual-testing",
+    "mcp",
+    "mcp-server",
+    "ai-agents",
+    "playwright"
+  ],
   "license": "MIT",
+  "homepage": "https://kostyrko.github.io/LayoutGauge/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kostyrko/LayoutGauge.git"
+  },
+  "bugs": "https://github.com/kostyrko/LayoutGauge/issues",
   "private": true,
   "type": "module",
   "bin": {
     "layoutgauge": "dist-cli/layoutgauge.js"
   },
-  "files": [
-    "dist-cli",
-    "docs/agents-and-ci.md"
-  ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.1"
   },
   "scripts": {
     "check": "tsc --noEmit && biome check .",
     "format": "biome check --write .",
     "build": "node scripts/build.ts && node scripts/build-cli.ts",
     "zip": "npm run build && rm -f layoutgauge.zip && cd dist && zip -r -X ../layoutgauge.zip . -x '.*'",
+    "package": "node scripts/build-cli.ts && node scripts/package.ts && npm pack ./npm-package",
     "site": "npm run build && node scripts/site.ts",
     "test:unit": "vitest run tests/unit",
     "test:browser": "npm run site && playwright test --project=browser",

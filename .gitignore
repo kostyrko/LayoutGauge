@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-cli/
+npm-package/
+layoutgauge-*.tgz
 layoutgauge.zip
 _site/
 test-results/

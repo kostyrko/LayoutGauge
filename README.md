@@ -42,7 +42,7 @@ Chrome doesn't update it by itself. For a [new version](https://github.com/kosty
 
 ### Build it yourself
 
-You need this to change the code, or to use the command and the agent server. It takes [Node.js](https://nodejs.org) 26 or newer.
+You need this to change the code, or to use the command and the agent server. It takes [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```bash
 git clone https://github.com/kostyrko/LayoutGauge.git
@@ -61,6 +61,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | `npm run build`        | Builds the extension into `dist`, and the command and agent server into `dist-cli`       |
 | `npm run zip`          | Builds the extension and packs it as `layoutgauge.zip`                                   |
+| `npm run package`      | Packs the command and agent server as `layoutgauge-<version>.tgz` for npm                |
 | `npm test`             | Runs every check below                                                                   |
 | `npm run check`        | Checks types, formatting and lint rules                                                  |
 | `npm run test:unit`    | Tests the calculations                                                                   |
@@ -88,6 +89,7 @@ The extension has no runtime libraries. The command uses `playwright-core` to dr
 
 1. Set the new version in `package.json`, `package-lock.json` and `public/manifest.json`, and describe it in the [changelog](CHANGELOG.md) under `## <version> (<date>)`.
 2. Merge it into the default branch. The [release workflow](.github/workflows/release.yml) runs the tests, then publishes a GitHub release with the changelog text and the ZIP. It does nothing when the version already has a release, and stops when the changelog has no date for it.
+3. For npm, run `npm run package`, then `npm publish layoutgauge-<version>.tgz`. The package has its own README in `npm/`.
 
 ### Permissions
 

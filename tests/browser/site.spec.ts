@@ -98,7 +98,8 @@ test("keeps guides that were changed before the saved settings arrived", async (
 test("does not offer the store or npm before the release", async ({ page }) => {
   await open(page, "install.html");
   const main = page.getByRole("main");
-  await expect(main).toContainText("LayoutGauge isn't in the Chrome Web Store or on npm yet");
+  await expect(main).toContainText("LayoutGauge isn't in the Chrome Web Store yet");
+  await expect(main).toContainText("This part isn't on npm yet");
   await expect(main).not.toContainText("npx -y");
   await expect(main).not.toContainText("{{");
   await expect(page.locator('a[href*="chromewebstore"]')).toHaveCount(0);
