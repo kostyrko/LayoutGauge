@@ -2,10 +2,12 @@
 import { type Alignment, alignmentPosition, isVertical } from "../core/align.ts";
 import {
   type Box,
+  between,
   gapLines,
   height,
   insetLines,
   type Line,
+  type Point,
   type Relation,
   width,
 } from "../core/geometry.ts";
@@ -45,7 +47,7 @@ export function createHost(): Host {
   sheet.replaceSync(css);
   shadow.adoptedStyleSheets = [sheet];
   const shield = h("div", { class: "shield" });
-  const svg = s("svg", { "aria-hidden": "true" });
+  const svg = s("svg", { class: "drawing", "aria-hidden": "true" });
   const root = h("div", { class: "root" }, shield, svg);
   shadow.append(root);
   let covered = false;
@@ -76,6 +78,41 @@ export function createHost(): Host {
   };
 }
 
+/** Lines through the pointer, with its position on the page at the window's edges. */
+export function crosshairDrawing(
+  point: Point,
+  position: Point,
+  viewport: { width: number; height: number },
+) {
+  // The middle of a pixel, so that the line is one sharp pixel wide.
+  const x = Math.floor(point.x) + 0.5;
+  const y = Math.floor(point.y) + 0.5;
+  const lines: Line[] = [
+    { from: { x: 0, y }, to: { x: viewport.width, y } },
+    { from: { x, y: 0 }, to: { x, y: viewport.height } },
+  ];
+  const nearRight = x > viewport.width - 70;
+  return [
+    ...lines.map((line) => stroke(line, "halo thin")),
+    ...lines.map((line) => stroke(line, "crosshair")),
+    s(
+      "text",
+      {
+        class: "coord",
+        x: at(x + (nearRight ? -6 : 6)),
+        y: "14",
+        "text-anchor": nearRight ? "end" : "start",
+      },
+      `x ${formatNumber(position.x)}`,
+    ),
+    s(
+      "text",
+      { class: "coord", x: "6", y: at(y < 40 ? y + 16 : y - 6) },
+      `y ${formatNumber(position.y)}`,
+    ),
+  ];
+}
+
 const at = (value: number) => String(Math.round(value * 100) / 100);
 
 function rect(box: Box, className: string) {
@@ -104,26 +141,35 @@ const stroke = ({ from, to, helper }: Line, className: string) =>
 
 export const distanceLine = (line: Line) => [stroke(line, "halo"), stroke(line, "line distance")];
 
-function lineLabel({ from, to }: Line, value: number) {
+/** In a row that was checked: a mark as well as a colour, so nobody has to tell red from green. */
+export type GapState = "" | "off" | "right";
+const MARKS: Record<GapState, string> = { "": "", off: "✕ ", right: "✓ " };
+
+function lineLabel({ from, to }: Line, value: number, state: GapState = "") {
   const vertical = Math.abs(to.y - from.y) > Math.abs(to.x - from.x);
   const x = (from.x + to.x) / 2 + (vertical ? 6 : 0);
   const y = (from.y + to.y) / 2 + (vertical ? 4 : -7);
   return s(
     "text",
-    { x: at(x), y: at(y), "text-anchor": vertical ? "start" : "middle" },
-    formatNumber(value),
+    { x: at(x), y: at(y), "text-anchor": vertical ? "start" : "middle", class: state },
+    MARKS[state] + formatNumber(value),
   );
 }
 
-/** Distance lines with their numbers. Null when the relation has nothing to draw. */
-export function distanceDrawing(a: Box, b: Box, relation: Relation): SVGElement[] {
+/** Distance lines with their numbers. Empty when the relation has nothing to draw. */
+export function distanceDrawing(
+  a: Box,
+  b: Box,
+  relation: Relation,
+  state: GapState = "",
+): SVGElement[] {
   if (relation.kind === "apart") {
     return (["x", "y"] as const).flatMap((axis) => {
       const value = axis === "x" ? relation.dx : relation.dy;
       if (value <= 0) return [];
       const lines = gapLines(a, b, axis);
       const [main] = lines;
-      return [...lines.flatMap(distanceLine), ...(main ? [lineLabel(main, value)] : [])];
+      return [...lines.flatMap(distanceLine), ...(main ? [lineLabel(main, value, state)] : [])];
     });
   }
   if (relation.kind === "nested") {
@@ -132,6 +178,11 @@ export function distanceDrawing(a: Box, b: Box, relation: Relation): SVGElement[
       ...distanceLine(lines[side]),
       lineLabel(lines[side], relation.inset[side]),
     ]);
+  }
+  if (relation.kind === "touching") {
+    // Where they meet, so that "touching" can be seen and not only read.
+    const { left, top, right, bottom } = between(a, b);
+    return distanceLine({ from: { x: left, y: top }, to: { x: right, y: bottom } });
   }
   return [];
 }

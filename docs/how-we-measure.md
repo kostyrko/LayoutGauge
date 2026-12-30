@@ -12,11 +12,11 @@ Use this page when a number surprises you. You can repeat each example on any pa
 
 Distances go from border box to border box. Padding and borders belong to the element, and margins don't.
 
-| The card says | What was measured                                                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Border box    | The element with its padding and border                                                                                                                             |
-| Inline box    | A link or text inside a line. Its box can be smaller than the line, so it may start a few pixels lower than its neighbours. Press `↑` to select the parent instead. |
-| Bounding box  | The straight box around a rotated or skewed element, or around text that wraps. A 100 × 100 square rotated by 45° measures 141.42 × 141.42.                         |
+| Copied results say | What was measured                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Border box         | The element with its padding and border                                                                                                                             |
+| Inline box         | A link or text inside a line. Its box can be smaller than the line, so it may start a few pixels lower than its neighbours. Press `↑` to select the parent instead. |
+| Bounding box       | The straight box around a rotated or skewed element, or around text that wraps. A 100 × 100 square rotated by 45° measures 141.42 × 141.42.                         |
 
 ## Distances
 
@@ -24,7 +24,7 @@ Distances go from border box to border box. Padding and borders belong to the el
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | Side by side, or one above the other | One distance, across or down                                                                                                    |
 | Diagonal                             | Both distances. You choose which one to check.                                                                                  |
-| Touching                             | "Touching". A target of `0` passes.                                                                                             |
+| Touching                             | "Touching", with a line where they meet. A target of `0` passes.                                                                |
 | Overlapping                          | "Overlapping", with the size of the overlap. A distance check always fails, even with a target of `0`, because there is no gap. |
 | One inside the other                 | Four inner distances: left, top, right and bottom. You choose which one to check.                                               |
 
@@ -32,7 +32,7 @@ A gap can come from a margin, padding, `gap` or an empty element. To see which, 
 
 ## Targets
 
-`16±1` passes from 15 to 17, including both ends. The difference is measured minus expected, so `+3.5 px` means the gap is 3.5 px too large.
+`16±1` passes from 15 to 17, including both ends. A failed check says "too large" or "too small". In a copied result, the difference is measured minus expected, so `+3.5 px` means the gap is 3.5 px too large.
 
 You can type `16`, `16±1`, `16+-1`, `16+/-1` or `16,5±0,5`.
 

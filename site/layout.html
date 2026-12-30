@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to the content</a>
+    <header class="top">
+      <a class="logo" href="index.html"><img src="icon.png" alt="" width="32" height="32" />LayoutGauge</a>
+      <nav aria-label="Main">
+        <a href="guide.html">Guide</a>
+        <a href="how-we-measure.html">How we measure</a>
+        <a href="install.html">Install</a>
+        <a href="{{repo}}">GitHub</a>
+      </nav>
+    </header>
+    <main id="content" tabindex="-1">
+{{content}}
+    </main>
+    <footer>
+      <p>LayoutGauge is free and open source under the <a href="{{repo}}/blob/HEAD/LICENSE">MIT licence</a>.</p>
+      <p><a href="privacy.html">Privacy</a> <a href="{{repo}}/issues">Report a problem</a></p>
+    </footer>
+  </body>
+</html>

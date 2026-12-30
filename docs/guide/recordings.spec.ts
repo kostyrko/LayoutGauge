@@ -9,7 +9,9 @@ import { type Ruler, test } from "../../tests/browser/ruler.ts";
 const IMAGES = resolve(import.meta.dirname, "images");
 const POINTER = "M0,0 L0,17 L4,13 L7,20 L10,19 L7,12 L12,12 Z";
 
-test.use({ viewport: { width: 760, height: 520 } });
+/** Wide enough for the whole bar on one line. The website shows it at 760 × 520, the same shape. */
+const SIZE = { width: 912, height: 624 };
+test.use({ viewport: SIZE });
 
 class Recorder {
   private readonly frames: string[] = [];
@@ -49,17 +51,24 @@ class Recorder {
     await this.ruler.page.mouse.up();
   }
 
+  /** The website shows the last frame as a still picture to people who asked for less motion. */
   save(name: string) {
+    execFileSync("magick", [this.frames.at(-1) ?? "", join(IMAGES, `${name}.png`)]);
     execFileSync("magick", [
       ...["-loop", "0", ...this.frames, "-layers", "Optimize", join(IMAGES, `${name}.gif`)],
     ]);
   }
 }
 
-async function record(ruler: Ruler, name: string, steps: (recorder: Recorder) => Promise<void>) {
+async function record(
+  ruler: Ruler,
+  name: string,
+  steps: (recorder: Recorder) => Promise<void>,
+  demo = "demo.html",
+) {
   const folder = await mkdtemp(join(tmpdir(), "guide-"));
-  const html = await readFile(resolve(import.meta.dirname, "demo.html"), "utf8");
-  await ruler.page.setViewportSize({ width: 760, height: 520 });
+  const html = await readFile(resolve(import.meta.dirname, demo), "utf8");
+  await ruler.page.setViewportSize(SIZE);
   await ruler.page.route("**/guide", (route) =>
     route.fulfill({ contentType: "text/html", body: html }),
   );
@@ -124,4 +133,60 @@ test("see margins and padding", ({ ruler }) =>
     await recorder.frame(1.5);
     await ruler.press("s");
     await recorder.frame(3.5);
+  }));
+
+test("check a row", ({ ruler }) =>
+  record(
+    ruler,
+    "check-a-row",
+    async (recorder) => {
+      await recorder.point("layoutgauge-ruler .tool[data-do='row']");
+      await recorder.frame(1.5);
+      await recorder.click();
+      await recorder.point('[data-testid="solo"]');
+      await recorder.frame(1.4);
+      await recorder.click();
+      await recorder.frame(1.5);
+      await ruler.page.keyboard.type("16");
+      await recorder.frame(0.6);
+      await ruler.press("Enter");
+      await recorder.frame(3.5);
+    },
+    "demo-row.html",
+  ));
+
+test("scan a page", ({ ruler }) =>
+  record(
+    ruler,
+    "scan-a-page",
+    async (recorder) => {
+      await recorder.point("layoutgauge-ruler .tool[data-do='scan']");
+      await recorder.frame(1.5);
+      await recorder.click();
+      await recorder.frame(1.8);
+      await recorder.point("layoutgauge-ruler [data-scan='select']");
+      await recorder.click();
+      await recorder.frame(3.5);
+    },
+    "demo-row.html",
+  ));
+
+test("look closer", ({ ruler }) =>
+  record(ruler, "look-closer", async (recorder) => {
+    await ruler.press("g");
+    await recorder.point("layoutgauge-ruler .tool[data-do='crosshair']");
+    await recorder.frame(1.5);
+    await recorder.click();
+    for (const [x, y] of [
+      [120, 100],
+      [184, 142],
+    ] as const) {
+      await recorder.pointAt(x, y);
+      await recorder.frame(1.2);
+    }
+    await ruler.press("z");
+    await ruler.host.locator(".lens").waitFor();
+    await recorder.frame(1.8);
+    await recorder.pointAt(204, 160);
+    await recorder.frame(3);
   }));

@@ -134,13 +134,77 @@ export function check(
   return { state: "done", verdict: judge(metric.value, target), metric };
 }
 
-export function verdictText(done: Extract<Check, { state: "done" }>, target: Target): string {
-  const { verdict, metric } = done;
-  if (!metric || verdict.difference === null) {
-    return `Fail: the elements overlap, so there is no gap. Expected ${formatTarget(target)}`;
+export interface Heading {
+  /** The one number that matters, shown large. Null when there are several, or none. */
+  value: string | null;
+  text: string;
+  /** What the numbers mean, or what to do when there is no gap. */
+  caption: string;
+}
+
+const sentence = ({ path }: Metric) => capital(path.slice(path.indexOf(", ") + 2));
+
+/** What the panel says about the distance between A and B. */
+export function distanceHeading(
+  relation: Relation,
+  metrics: Metric[],
+  chosen: Metric | null,
+): Heading {
+  const caption = chosen ? sentence(chosen) : "Choose the distance you want to check.";
+  switch (relation.kind) {
+    case "apart":
+      if (metrics.length > 1) return { value: null, text: "Diagonal: two distances", caption };
+      return {
+        value: formatNumber(chosen?.value ?? 0),
+        text: `px ${relation.dx > 0 ? "across" : "down"}`,
+        caption,
+      };
+    case "nested":
+      return {
+        value: null,
+        text: relation.inner === "b" ? "B is inside A" : "A is inside B",
+        caption,
+      };
+    default:
+      return {
+        value: null,
+        text: describeRelation(relation),
+        caption: "There is no gap between A and B. If you expected one, change A or B.",
+      };
   }
-  const word = verdict.pass ? "Pass" : "Fail";
-  const difference = formatNumber(verdict.difference);
-  const signed = difference === "0" ? "" : `, ${verdict.difference > 0 ? "+" : ""}${difference} px`;
-  return `${word}: ${formatPx(metric.value)}, expected ${formatTarget(target)}${signed}`;
+}
+
+export interface VerdictWords {
+  title: string;
+  detail: string;
+}
+
+/** Which way a value is wrong, in words that need no plus or minus sign. */
+export function wrongWay({ id, path }: Metric, difference: number): string {
+  if (!id.startsWith("align-")) return difference > 0 ? "too large" : "too small";
+  if (path.startsWith("vertical")) return difference > 0 ? "too low" : "too high";
+  return difference > 0 ? "too far right" : "too far left";
+}
+
+export function verdictWords(
+  { verdict, metric }: Extract<Check, { state: "done" }>,
+  target: Target,
+): VerdictWords {
+  const expected = `expected ${formatTarget(target)} px`;
+  if (!metric || verdict.difference === null) {
+    return { title: "Fail: the elements overlap", detail: `There is no gap, ${expected}` };
+  }
+  const { pass, difference } = verdict;
+  return {
+    title: pass
+      ? "Pass"
+      : `Fail: ${formatPx(Math.abs(difference))} ${wrongWay(metric, difference)}`,
+    detail: `Measured ${formatPx(metric.value)}, ${expected}`,
+  };
+}
+
+/** The same verdict as one line, for screen readers. */
+export function verdictText(done: Extract<Check, { state: "done" }>, target: Target): string {
+  const { title, detail } = verdictWords(done, target);
+  return `${title}. ${detail}`;
 }

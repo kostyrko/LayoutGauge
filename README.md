@@ -2,14 +2,32 @@
 
 Click two elements on any web page, type `16±1`, and see whether the spacing passes. Then copy the result into a ticket or give it to an AI assistant.
 
+You point at a gap and set the target once. After that, you, an AI assistant or an automated test can check it again:
+
+- **Exact:** real numbers from the browser, not guesses from a screenshot.
+- **Consistent:** the same rules and a clear result every time.
+- **Ready to use:** no measuring script to write for each check.
+
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutGauge is a Chrome extension for testers, designers and developers. It is in development and not in the Chrome Web Store yet.
+LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. Everything is still in development: the extension is not in the Chrome Web Store yet, and the extra part is not on npm yet.
 
+- [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
 - [How we measure](docs/how-we-measure.md): read this when a number surprises you
+- [Agents and CI](docs/agents-and-ci.md): repeat checks from the command line, or let an AI assistant measure
 - [Privacy](PRIVACY.md): nothing leaves your computer
 - [Changelog](CHANGELOG.md)
+
+## Why give an AI a ruler?
+
+| Without a measuring tool                                                            | With LayoutGauge                                                     |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| An AI often checks a layout from a screenshot, where a few pixels are easy to miss. | It asks one ready tool, through an MCP server.                       |
+| To be exact, it has to write a measuring script, often again for the next check.    | It gets the exact gap from the browser.                              |
+| Those scripts can differ, so the same gap can be judged in different ways.          | The rules are the same every time, and the same as in the extension. |
+
+A real answer: `Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too large`
 
 ## Install
 
@@ -32,12 +50,13 @@ After you change the code, run `npm run build` again and press the reload arrow 
 
 | Command                | What it does                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run build`        | Builds the extension into `dist`                                                         |
+| `npm run build`        | Builds the extension into `dist`, and the command and agent server into `dist-cli`       |
 | `npm test`             | Runs every check below                                                                   |
 | `npm run check`        | Checks types, formatting and lint rules                                                  |
 | `npm run test:unit`    | Tests the calculations                                                                   |
 | `npm run test:browser` | Tests the built extension in Chromium. Run `npx playwright install chromium` once first. |
 | `npm run format`       | Fixes formatting                                                                         |
+| `npm run site`         | Builds the website into `_site`                                                          |
 | `npm run guide`        | Records the guide's pictures again. Needs [ImageMagick](https://imagemagick.org).        |
 
 ### Structure
@@ -47,19 +66,21 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `src/core/`           | Distances, targets, verdicts and report text. It never touches the page, so it can be reused outside the browser. |
 | `src/page/session.ts` | Holds the state, and connects input, measuring and drawing                                                        |
 | `src/page/`           | Finding elements, reading styles, drawing, cards and settings                                                     |
-| `src/background.ts`   | Injects the ruler when you click the icon                                                                         |
+| `src/cli/`            | The command and the agent server. They open Chrome and use the same measuring code as the extension.              |
+| `src/background.ts`   | Injects the ruler when you click the icon, and takes the picture for the magnifier and the screenshot             |
 | `tests/control-page/` | A page whose correct numbers are [worked out by hand](tests/control-page/expected.md)                             |
+| `site/`               | The website. `scripts/site.ts` adds the pages from `docs/`, so the guide has one source.                          |
 | `docs/decisions/`     | Why things are built this way                                                                                     |
 
-There are no runtime libraries.
+The extension has no runtime libraries. The command uses `playwright-core` to drive Chrome, and the agent server uses the official MCP library.
 
 ### Permissions
 
-| Permission  | Why                                                         |
-| ----------- | ----------------------------------------------------------- |
-| `activeTab` | Reads the current page, only after you open the ruler there |
-| `scripting` | Adds the ruler to that page                                 |
-| `storage`   | Remembers your last target, open sections and guides        |
+| Permission  | Why                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab` | Reads the current page, only after you open the ruler there. The magnifier uses it to take a picture of the visible part. |
+| `scripting` | Adds the ruler to that page                                                                                               |
+| `storage`   | Remembers your last target, open sections, guides, zoom and whether to show the introduction                              |
 
 ## Licence
 

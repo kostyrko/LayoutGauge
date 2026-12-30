@@ -1,27 +1,43 @@
 {
   "name": "layoutgauge",
   "version": "0.1.0",
-  "description": "Measure spacing on any web page and check it against a target.",
+  "description": "Check spacing on web pages from the command line, CI or an AI assistant: exact numbers from the browser, the same rules every time, and no measuring script to write.",
   "license": "MIT",
   "private": true,
   "type": "module",
+  "bin": {
+    "layoutgauge": "dist-cli/layoutgauge.js"
+  },
+  "files": [
+    "dist-cli",
+    "docs/agents-and-ci.md"
+  ],
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=22"
   },
   "scripts": {
     "check": "tsc --noEmit && biome check .",
     "format": "biome check --write .",
-    "build": "node scripts/build.ts",
+    "build": "node scripts/build.ts && node scripts/build-cli.ts",
+    "site": "npm run build && node scripts/site.ts",
     "test:unit": "vitest run tests/unit",
-    "test:browser": "npm run build && playwright test --project=browser",
+    "test:browser": "npm run site && playwright test --project=browser",
     "guide": "npm run build && playwright test --project=guide",
     "test": "npm run check && npm run test:unit && npm run test:browser"
   },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "playwright-core": "1.66.1",
+    "zod": "4.6.7"
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "@fontsource-variable/archivo": "6.0.2",
+    "@modelcontextprotocol/client": "2.6.0",
     "@playwright/test": "1.66.1",
     "@types/chrome": "0.3.10",
     "@types/node": "26.6.12",
+    "marked": "18.4.5",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"

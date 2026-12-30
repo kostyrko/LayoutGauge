@@ -1,0 +1,486 @@
+@font-face {
+  font-family: Archivo;
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+/* The colours are the ruler's own: blue is A, orange is B and magenta is a distance. */
+:root {
+  --ink: #202124;
+  --quiet: #50545b;
+  --a: #8ab4f8;
+  --a-dark: #0b57d0;
+  --b: #fdae6b;
+  --distance: #c2185b;
+  --pale: #edf3fe;
+  --edge: clamp(20px, 5vw, 72px);
+  --block-gap: 64px;
+}
+*,
+::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  font:
+    18px / 1.55 Archivo,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+.top,
+main,
+footer {
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+main:focus {
+  outline: none;
+}
+a {
+  color: var(--a-dark);
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--distance);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1,
+h2 {
+  font-stretch: 118%;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: clamp(40px, 7.4vw, 104px);
+  line-height: 0.98;
+}
+h2 {
+  font-size: clamp(27px, 3vw, 40px);
+}
+h3 {
+  font-size: 22px;
+}
+p,
+ul,
+ol {
+  max-width: 66ch;
+  margin: 14px 0 0;
+}
+li + li {
+  margin-top: 8px;
+}
+code,
+kbd,
+pre {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+code {
+  padding: 1px 5px;
+  background: var(--pale);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+kbd {
+  padding: 1px 6px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+pre {
+  max-width: 100%;
+  margin: 20px 0 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 6px;
+}
+pre code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+.button {
+  padding: 13px 20px;
+  font: inherit;
+  font-weight: 650;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--a-dark);
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 1;
+  padding: 8px 12px;
+  background: #fff;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-block: 20px;
+}
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+}
+.top a {
+  color: inherit;
+  text-decoration: none;
+}
+.top nav a:hover {
+  text-decoration: underline;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-stretch: 112%;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 32px;
+  margin-top: 112px;
+  padding-block: 20px 36px;
+  font-size: 16px;
+}
+footer a + a {
+  margin-left: 20px;
+}
+
+/* Home */
+main > section {
+  margin-top: 112px;
+}
+main > .hero {
+  margin-top: clamp(32px, 5vw, 72px);
+}
+.lead {
+  max-width: 54ch;
+  margin-top: 28px;
+  font-size: clamp(19px, 1.7vw, 23px);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 26px;
+  margin-top: 28px;
+}
+
+/* The icon's shape as a layout: block A, a distance and block B. */
+main > .blocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--block-gap);
+  margin-top: 64px;
+}
+.block {
+  padding: clamp(24px, 3.4vw, 48px);
+  border-radius: 20px;
+}
+.block-a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--a);
+}
+.block-b {
+  background: var(--b);
+}
+.block-b h2 {
+  font-size: clamp(25px, 2.4vw, 34px);
+}
+.block-b ol {
+  padding-left: 22px;
+}
+.block-b ol strong {
+  display: block;
+}
+.block-b .button {
+  margin-top: 24px;
+}
+.block-b details {
+  margin-top: 18px;
+}
+.block-b summary {
+  width: fit-content;
+  cursor: pointer;
+}
+/* The distance line is part of block A, not an element of its own. A click on it selects
+   block A, so the ruler gives the distance that the label shows. */
+.block-a::after {
+  content: attr(data-gap);
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: var(--block-gap);
+  height: 100%;
+  /* Below the line, because the ruler writes its own number above it. */
+  padding-top: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--distance);
+  white-space: nowrap;
+  background:
+    linear-gradient(var(--distance), var(--distance)) left / 2px 28px no-repeat,
+    linear-gradient(var(--distance), var(--distance)) right / 2px 28px no-repeat,
+    linear-gradient(var(--distance), var(--distance)) center / 100% 2px no-repeat;
+}
+
+/* The example. Its mistakes are on purpose, and tests/browser/site.spec.ts checks them. */
+.window {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  font:
+    16px / 1.5 system-ui,
+    sans-serif;
+  background: #fff;
+  border-radius: 12px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.person strong {
+  position: relative;
+  top: 3px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--a-dark);
+  border-radius: 50%;
+}
+.field {
+  height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #aeb4bd;
+  border-radius: 8px;
+}
+.field + .field {
+  margin-top: 12px;
+}
+.field + .field + .field {
+  margin-top: 9px;
+}
+.buttons {
+  display: flex;
+  gap: 19.5px;
+  margin-top: 24px;
+}
+.buttons button {
+  width: 112px;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  background: #e3e6ea;
+  border: 0;
+  border-radius: 8px;
+}
+.buttons button:last-child {
+  color: #fff;
+  background: var(--a-dark);
+}
+
+.steps {
+  max-width: none;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 24px 64px;
+  align-items: center;
+  margin-top: 48px;
+}
+.steps h3 {
+  font-size: 30px;
+  font-stretch: 112%;
+}
+.recording img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+.people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px 48px;
+  margin-top: 36px;
+}
+.report {
+  width: fit-content;
+  max-width: 100%;
+  margin: 40px 0 0;
+}
+figcaption {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--quiet);
+}
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+  align-items: center;
+}
+.install {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px 64px;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 64px;
+  margin-top: 36px;
+}
+.compare pre {
+  white-space: pre-wrap;
+}
+
+/* Guide and reference pages */
+.document {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 760px);
+  gap: 32px 72px;
+  margin-top: 40px;
+}
+.document.plain {
+  grid-template-columns: minmax(0, 760px);
+}
+.document h1 {
+  font-size: clamp(38px, 5vw, 60px);
+}
+.contents {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  font-size: 16px;
+}
+.contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.document article h2 {
+  margin-top: 72px;
+}
+.document.plain article h2 {
+  margin-top: 44px;
+  font-size: 28px;
+}
+.document.plain pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.document article h3 {
+  margin-top: 36px;
+}
+.document article img {
+  display: block;
+  border-radius: 6px;
+}
+.table {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+th,
+td {
+  padding: 9px 16px 9px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #cfd6e2;
+}
+.keys th {
+  width: 90px;
+}
+
+@media (max-width: 900px) {
+  main > section {
+    margin-top: 80px;
+  }
+  main > .blocks {
+    grid-template-columns: 1fr;
+    margin-top: 48px;
+  }
+  .block-a::after {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--block-gap);
+    padding: 0 76px 0 0;
+    background:
+      linear-gradient(var(--distance), var(--distance)) top / 28px 2px no-repeat,
+      linear-gradient(var(--distance), var(--distance)) bottom / 28px 2px no-repeat,
+      linear-gradient(var(--distance), var(--distance)) center / 2px 100% no-repeat;
+  }
+  .steps li,
+  .people,
+  .more,
+  .install,
+  .compare,
+  .document {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contents {
+    position: static;
+    max-height: none;
+  }
+}

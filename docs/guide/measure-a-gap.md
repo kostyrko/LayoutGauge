@@ -6,7 +6,7 @@
 2. Click the first element.
 3. Point at the second element to see the distance. Click it to keep the result.
 
-**Wrong element selected?** Press `↑` for its parent, `↓` for its child, or `←` and `→` for its neighbours.
+**Wrong element selected?** The card shows the name and size of A and B. Choose **Change** next to the wrong one and click another element. You can also press `↑` for its parent, `↓` for its child, or `←` and `→` for its neighbours.
 
 **Another gap from the same element?** Click a different second element. To start again, press `N`.
 

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guide example: a row</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 36px 40px;
+        font: 16px/1.5 system-ui, sans-serif;
+        color: #1f2937;
+        background: #eef2f7;
+      }
+      h1 {
+        margin: 0 0 16px;
+        font-size: 20px;
+      }
+      ul {
+        display: flex;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        width: 120px;
+        height: 72px;
+        padding: 12px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px #0002;
+      }
+      .popular {
+        margin-left: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Choose a plan</h1>
+    <ul data-testid="plans">
+      <li data-testid="free">Free</li>
+      <li data-testid="solo">Solo</li>
+      <li class="popular" data-testid="team">Team</li>
+      <li data-testid="company">Company</li>
+    </ul>
+  </body>
+</html>

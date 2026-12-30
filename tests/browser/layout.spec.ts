@@ -81,7 +81,7 @@ test("R05 F-06 draws a box from any corner, and a straight line", async ({ ruler
   await expect(ruler.card).toHaveCount(0);
   await expect(ruler.host.locator("svg rect")).toHaveCount(0);
 
-  await ruler.press("d");
+  await ruler.press("i");
   await drag([100, 100], [130, 140]);
   await expect(ruler.card).toContainText("Length: 50 px");
   await expect(ruler.card).toContainText("X change: 30 px");

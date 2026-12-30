@@ -1,6 +1,14 @@
 {
   "files": {
-    "includes": ["**", "!!**/dist", "!!**/test-results", "!!**/playwright-report"]
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/dist-cli",
+      "!!**/_site",
+      "!!**/test-results",
+      "!!**/playwright-report",
+      "!site/install.md"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
