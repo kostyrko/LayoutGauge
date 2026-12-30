@@ -2,7 +2,7 @@
 
 ![Two buttons are clicked and the ruler shows 19.5 px between them](images/measure-a-gap.gif)
 
-1. Open the page and click the LayoutProof icon, or press `Alt+Shift+L` (`Option+Shift+L` on a Mac).
+1. Open the page and click the LayoutGauge icon, or press `Alt+Shift+L` (`Option+Shift+L` on a Mac).
 2. Click the first element.
 3. Point at the second element to see the distance. Click it to keep the result.
 
@@ -18,4 +18,4 @@
 
 ## If it doesn't open
 
-Chrome doesn't let extensions run on its own pages, on new tabs or in the Chrome Web Store. For a file on your computer, open `chrome://extensions`, choose LayoutProof and turn on _Allow access to file URLs_.
+Chrome doesn't let extensions run on its own pages, on new tabs or in the Chrome Web Store. For a file on your computer, open `chrome://extensions`, choose LayoutGauge and turn on _Allow access to file URLs_.

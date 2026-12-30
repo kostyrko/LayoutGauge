@@ -1,10 +1,10 @@
-# LayoutProof
+# LayoutGauge
 
 Click two elements on any web page, type `16±1`, and see whether the spacing passes. Then copy the result into a ticket or give it to an AI assistant.
 
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutProof is a Chrome extension for testers, designers and developers. It is in development and not in the Chrome Web Store yet.
+LayoutGauge is a Chrome extension for testers, designers and developers. It is in development and not in the Chrome Web Store yet.
 
 - [User guide](docs/guide/README.md)
 - [How we measure](docs/how-we-measure.md): read this when a number surprises you
@@ -16,15 +16,15 @@ LayoutProof is a Chrome extension for testers, designers and developers. It is i
 You need [Node.js](https://nodejs.org) 26 or newer and Chrome 127 or newer.
 
 ```bash
-git clone https://github.com/kostyrko/LayoutProof.git
-cd LayoutProof
+git clone https://github.com/kostyrko/LayoutGauge.git
+cd LayoutGauge
 npm install
 npm run build
 ```
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Choose **Load unpacked** and select the `dist` folder.
-3. Pin LayoutProof, open a website and click the icon.
+3. Pin LayoutGauge, open a website and click the icon.
 
 After you change the code, run `npm run build` again and press the reload arrow on `chrome://extensions`.
 

@@ -1,6 +1,6 @@
 # Expected numbers
 
-Worked out by hand from `control.css`. They must never be copied from LayoutProof's output.
+Worked out by hand from `control.css`. They must never be copied from LayoutGauge's output.
 
 | Elements                        | Working                                      | Expected                             |
 | ------------------------------- | -------------------------------------------- | ------------------------------------ |

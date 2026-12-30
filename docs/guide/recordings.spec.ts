@@ -108,7 +108,7 @@ test("copy a result", ({ ruler }) =>
     await measure(recorder, 0.6);
     await ruler.check("16±1");
     await recorder.frame(1.5);
-    await recorder.point("layoutproof-ruler [data-do='copy-ai']:visible");
+    await recorder.point("layoutgauge-ruler [data-do='copy-ai']:visible");
     await recorder.frame(0.8);
     await recorder.click();
     await recorder.frame(3);

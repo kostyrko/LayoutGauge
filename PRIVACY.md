@@ -1,6 +1,6 @@
 # Privacy
 
-LayoutProof doesn't collect anything. It makes no network requests, has no account and has no usage statistics.
+LayoutGauge doesn't collect anything. It makes no network requests, has no account and has no usage statistics.
 
 **What it can see.** Only the page where you open it, and only from that moment. It has no standing access to websites.
 

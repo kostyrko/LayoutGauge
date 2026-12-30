@@ -1,7 +1,7 @@
 // Reading elements: which one is under the pointer, how to walk the tree, and its box.
 import type { Box, Point } from "../core/geometry.ts";
 
-export const HOST_TAG = "layoutproof-ruler";
+export const HOST_TAG = "layoutgauge-ruler";
 
 const isHost = (element: Element) => element.localName === HOST_TAG;
 

@@ -172,7 +172,7 @@ test("F-45 outlines every type, and a long page stays quick", async ({ ruler }) 
 test("F-54 help lists the keys and closes with Esc", async ({ ruler }) => {
   await ruler.open();
   await ruler.press("?");
-  const help = ruler.host.getByRole("dialog", { name: "LayoutProof help" });
+  const help = ruler.host.getByRole("dialog", { name: "LayoutGauge help" });
   await expect(help).toBeVisible();
   await expect(help).toContainText("Copy the result for a ticket");
   await ruler.press("Escape");

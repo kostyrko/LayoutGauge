@@ -1,5 +1,5 @@
 {
-  "name": "layoutproof",
+  "name": "layoutgauge",
   "version": "0.1.0",
   "description": "Measure spacing on any web page and check it against a target.",
   "license": "MIT",

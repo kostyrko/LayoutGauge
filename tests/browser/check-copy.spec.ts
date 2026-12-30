@@ -125,7 +125,7 @@ test("F-33 shows the text when copying fails", async ({ ruler }) => {
   // Without a recent key press or click, Chrome refuses both ways of copying.
   await ruler.page.evaluate(() => {
     const button = document
-      .querySelector("layoutproof-ruler")
+      .querySelector("layoutgauge-ruler")
       ?.shadowRoot?.querySelector<HTMLElement>('[data-do="copy"]');
     setTimeout(() => button?.click(), 5500);
   });

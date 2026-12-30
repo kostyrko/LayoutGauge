@@ -9,7 +9,7 @@ for (const order of ["before", "after"]) {
     if (order === "before") await showModal();
     await ruler.open();
     if (order === "after") await showModal();
-    await expect(ruler.page.locator("#modal > layoutproof-ruler")).toHaveCount(1);
+    await expect(ruler.page.locator("#modal > layoutgauge-ruler")).toHaveCount(1);
     await ruler.pick("#modal-a", "#modal-b");
     await expect(ruler.heading).toHaveText("24 px across");
 
@@ -25,7 +25,7 @@ for (const order of ["before", "after"]) {
     await ruler.page.evaluate(() =>
       (document.querySelector("#modal") as HTMLDialogElement).close(),
     );
-    await expect(ruler.page.locator("html > layoutproof-ruler")).toHaveCount(1);
+    await expect(ruler.page.locator("html > layoutgauge-ruler")).toHaveCount(1);
     await expect(ruler.hint).toBeVisible();
   });
 }
@@ -42,7 +42,7 @@ test("stays above a popover that the page opens later", async ({ ruler }) => {
   });
   await expect
     .poll(() => ruler.page.evaluate(() => document.elementFromPoint(5, 5)?.localName))
-    .toBe("layoutproof-ruler");
+    .toBe("layoutgauge-ruler");
 });
 
 test("R11 two taps measure a gap in device mode, and the page does not react", async ({
@@ -184,7 +184,7 @@ test("F-54 every button works with Tab and Enter, and focus stays in the ruler",
   await expect(ruler.card).toBeVisible();
   const focused = () =>
     ruler.page.evaluate(
-      () => document.querySelector("layoutproof-ruler")?.shadowRoot?.activeElement?.textContent,
+      () => document.querySelector("layoutgauge-ruler")?.shadowRoot?.activeElement?.textContent,
     );
   const seen: (string | null | undefined)[] = [];
   for (let index = 0; index < 14; index++) {

@@ -50,32 +50,32 @@ export class Ruler {
     const target = targetInfos.find((item) => item.url === this.page.url());
     if (!target) throw new Error("Missing tab");
     const { extensions } = await cdp.send("Extensions.getExtensions");
-    const extension = extensions.find((item) => item.name === "LayoutProof");
+    const extension = extensions.find((item) => item.name === "LayoutGauge");
     if (!extension) throw new Error("Missing extension");
     await cdp.send("Extensions.triggerAction", { id: extension.id, targetId: target.targetId });
     await cdp.detach();
   }
 
   get host() {
-    return this.page.locator("layoutproof-ruler");
+    return this.page.locator("layoutgauge-ruler");
   }
   get card() {
-    return this.page.locator("layoutproof-ruler .card:visible");
+    return this.page.locator("layoutgauge-ruler .card:visible");
   }
   get heading() {
     return this.card.locator(".big");
   }
   get verdict() {
-    return this.page.locator("layoutproof-ruler .verdict:visible");
+    return this.page.locator("layoutgauge-ruler .verdict:visible");
   }
   get hint() {
-    return this.page.locator("layoutproof-ruler .hint");
+    return this.page.locator("layoutgauge-ruler .hint");
   }
   get tag() {
-    return this.page.locator("layoutproof-ruler .tag");
+    return this.page.locator("layoutgauge-ruler .tag");
   }
   get target() {
-    return this.page.locator("layoutproof-ruler #target");
+    return this.page.locator("layoutgauge-ruler #target");
   }
 
   async open() {
