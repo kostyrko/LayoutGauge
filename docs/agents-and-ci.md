@@ -4,11 +4,7 @@ The extension works without anything on this page. Use this to repeat a check fr
 
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
 
-> **Not on npm yet.** Until the release, build the command from this repository and install it once. The lines below then work as written.
->
-> ```bash
-> npm install && npm run build && npm install --global "$(npm pack --silent)"
-> ```
+> **Not on npm yet.** Until the release, [build LayoutGauge](../README.md#install), run `npm install --global .` in its folder and keep the folder. Then use the lines below without `npx -y`, so `npx -y layoutgauge run` becomes `layoutgauge run`.
 
 ## Connect an AI assistant
 

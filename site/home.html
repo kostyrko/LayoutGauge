@@ -6,7 +6,7 @@
   </p>
   <p class="actions">
     <button type="button" class="button" data-start-ruler>Try the ruler on this page</button>
-    <a href="#install">Install it in Chrome</a>
+    <a href="install.html">Install it in Chrome</a>
   </p>
 </section>
 
@@ -144,27 +144,21 @@
   <div>
     <h2 id="install-title">Install it in Chrome</h2>
     <p>
-      LayoutGauge isn’t in the Chrome Web Store yet, so for now you build it yourself. You need
-      <a href="https://nodejs.org">Node.js</a> 26 or newer and Chrome 127 or newer.
+      LayoutGauge isn’t in the Chrome Web Store yet, so for now you build it yourself. It takes a few
+      lines, or you can let an AI assistant do it.
     </p>
-    <pre>git clone {{repo}}.git
-cd LayoutGauge
-npm install
-npm run build</pre>
-    <ol>
-      <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
-      <li>Choose <strong>Load unpacked</strong> and select the <code>dist</code> folder.</li>
-      <li>Pin LayoutGauge, open a website and click the icon.</li>
-    </ol>
+    <p class="actions"><a href="install.html">How to install it</a></p>
     <p>It runs only on the page where you open it, and <a href="privacy.html">sends nothing anywhere</a>.</p>
+    <p>
+      Later, you can also
+      <a href="install.html#2-connect-an-ai-assistant-optional">let your AI assistant measure</a>. That
+      part is optional.
+    </p>
   </div>
   <div>
     <h2>Planned for the public release</h2>
-    <p>None of this works yet.</p>
     <ul>
       <li>Install from the Chrome Web Store with one click.</li>
-      <li>Save a check and run it again later.</li>
-      <li>Let an AI agent run your saved checks itself. This will be an optional extra from npm.</li>
       <li>Scan a whole page for spacing that doesn’t fit your scale.</li>
     </ul>
   </div>

@@ -411,6 +411,10 @@ figcaption {
   margin-top: 44px;
   font-size: 28px;
 }
+.document.plain pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .document article h3 {
   margin-top: 36px;
 }

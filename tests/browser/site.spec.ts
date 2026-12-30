@@ -76,10 +76,33 @@ test("keeps a target that was typed before the saved settings arrived", async ({
   await expect(page.locator("layoutgauge-ruler #target")).toHaveValue("16±1");
 });
 
+test("does not offer the store or npm before the release", async ({ page }) => {
+  await open(page, "install.html");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("LayoutGauge isn't released yet");
+  await expect(main).not.toContainText("npx -y");
+  await expect(main).not.toContainText("{{");
+  await expect(page.locator('a[href*="chromewebstore"]')).toHaveCount(0);
+  await expect(main.locator("ol")).toHaveCount(2);
+  await expect(main.locator("ol").last().locator("li")).toHaveCount(7);
+  // A person can stop after step 1, so it comes first and mentions no assistant.
+  const headings = await main.locator("h2").allTextContents();
+  expect(headings.slice(0, 2)).toEqual([
+    "1. Add it to Chrome",
+    "2. Connect an AI assistant (optional)",
+  ]);
+});
+
 for (const width of [360, 768, 1280]) {
   test(`fits a ${width} px wide window`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const name of ["index.html", "guide.html", "how-we-measure.html", "privacy.html"]) {
+    for (const name of [
+      "index.html",
+      "guide.html",
+      "install.html",
+      "how-we-measure.html",
+      "privacy.html",
+    ]) {
       await open(page, name);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

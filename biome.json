@@ -6,7 +6,8 @@
       "!!**/dist-cli",
       "!!**/_site",
       "!!**/test-results",
-      "!!**/playwright-report"
+      "!!**/playwright-report",
+      "!site/install.md"
     ]
   },
   "formatter": {
