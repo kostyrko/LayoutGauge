@@ -1,5 +1,5 @@
 // The pop-up that introduces the ruler. The ruler is already open on the page behind it.
-import { GUIDE_URL, WELCOME_HIDDEN } from "./core/name.ts";
+import { GUIDE_URL, PRIVACY_URL, WELCOME_HIDDEN } from "./core/name.ts";
 
 const on = (id: string, action?: () => Promise<unknown>) =>
   document.getElementById(id)?.addEventListener("click", async () => {
@@ -9,6 +9,7 @@ const on = (id: string, action?: () => Promise<unknown>) =>
 
 on("start");
 on("guide", () => chrome.tabs.create({ url: GUIDE_URL }));
+on("privacy", () => chrome.tabs.create({ url: PRIVACY_URL }));
 on("help", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id !== undefined) await chrome.tabs.sendMessage(tab.id, "help");

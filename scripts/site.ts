@@ -134,6 +134,7 @@ async function installPage() {
   const values: Record<string, string> = {
     repo,
     store,
+    zip: `${repo}/releases/latest/download/layoutgauge.zip`,
     command,
     config: JSON.stringify(config, null, 2).replaceAll("\n", "\n    "),
     home: `${home}/`,
@@ -170,7 +171,8 @@ const pages = {
   },
   privacy: {
     title: "Privacy - LayoutGauge",
-    description: "LayoutGauge doesn't collect anything.",
+    description:
+      "LayoutGauge sends nothing to us or to anyone else. What it reads, keeps and copies.",
     content: await plainPage("PRIVACY.md"),
   },
 };

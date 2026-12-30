@@ -37,7 +37,11 @@ it("asks for only the three planned permissions and has one name", () => {
   expect(manifest.permissions).toEqual(["activeTab", "scripting", "storage"]);
   expect(manifest).not.toHaveProperty("host_permissions");
   expect(manifest).not.toHaveProperty("optional_permissions");
-  expect(manifest.name).toBe(NAME);
+  expect(manifest.short_name).toBe(NAME);
+  expect(manifest.name).toMatch(new RegExp(`^${NAME}: `));
+  // The Chrome Web Store's limits.
+  expect(manifest.name.length).toBeLessThanOrEqual(75);
+  expect(manifest.description.length).toBeLessThanOrEqual(132);
   expect(manifest.version).toBe(JSON.parse(read("package.json")).version);
   expect(read("public/blocked.html")).toContain(`${NAME} can't measure here`);
 });

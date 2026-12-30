@@ -1,6 +1,6 @@
 {
   "name": "layoutgauge",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Check spacing on web pages from the command line, CI or an AI assistant: exact numbers from the browser, the same rules every time, and no measuring script to write.",
   "license": "MIT",
   "private": true,
@@ -19,6 +19,7 @@
     "check": "tsc --noEmit && biome check .",
     "format": "biome check --write .",
     "build": "node scripts/build.ts && node scripts/build-cli.ts",
+    "zip": "npm run build && rm -f layoutgauge.zip && cd dist && zip -r -X ../layoutgauge.zip . -x '.*'",
     "site": "npm run build && node scripts/site.ts",
     "test:unit": "vitest run tests/unit",
     "test:browser": "npm run site && playwright test --project=browser",

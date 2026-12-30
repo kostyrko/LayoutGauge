@@ -1,28 +1,33 @@
 # Changelog
 
-## Next version (not released)
+## 1.0.0 (2026-12-30)
 
-- Check every gap in a row, list or grid against one target, and see which ones are off.
-- Save a screenshot with the lines and the result on it.
+The first public version. LayoutGauge is a ruler for web pages: click two elements, type a target such as `16±1`, and see whether the spacing passes.
+
+**Measure**
+
+- See the exact gap between two elements, also when they touch, overlap or sit inside each other.
+- Check a gap or an alignment against a target.
+- Check every gap in a row, list or grid at once, and see which ones are off.
 - Scan the page for margins, padding and gaps that are off your spacing scale.
+- See the size, position, margins, padding, flex and grid details of an element.
+
+**Look closer**
+
+- Check both directions at once with a crosshair, and enlarge single pixels with a magnifier.
+- Draw boxes and lines, and show column guides, baseline guides and outlines.
+- Measure over modals, in device mode and inside open shadow roots.
+
+**Share the result**
+
+- Copy it for a ticket or for an AI assistant.
+- Save a screenshot with the lines and the result on it.
 - Copy a check as a saved check or as a Playwright test.
+
+**Optional, for AI assistants and CI**
+
+This part isn't in the ZIP. You [build it from the code](https://github.com/kostyrko/LayoutGauge#build-it-yourself).
+
 - Save checks in a `layoutgauge.json` file and run them with one command, by hand or in CI.
 - Let AI assistants measure, check and run saved checks through an MCP server.
 - Check pages behind a login with a saved sign-in.
-
-## 0.1.0 (not released)
-
-The first working version.
-
-- Measure the gap between two elements, including inner distances, touching and overlapping elements.
-- See the name and size of both elements, and change one of them without starting again.
-- Check a gap or an alignment against a target such as `16±1`.
-- Copy a result for a ticket or for an AI assistant.
-- See size, position, margins, padding, flex and grid details of an element.
-- Draw boxes and lines.
-- See every tool with its icon and name in the bar, point at one to learn what it does, and click it again to turn it off.
-- Check both directions at once with a crosshair across the whole window.
-- Enlarge the page around the pointer with a magnifier.
-- Read a short introduction when the ruler opens, until you choose not to see it again.
-- Show column guides, baseline guides and outlines by element type.
-- Works over modals, in device mode and inside open shadow roots.

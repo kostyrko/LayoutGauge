@@ -1,7 +1,7 @@
 # Install LayoutGauge
 
 {{#soon}}
-**LayoutGauge isn't released yet.** It isn't in the Chrome Web Store or on npm. For now you build it yourself, as described here.
+**LayoutGauge isn't in the Chrome Web Store or on npm yet.** For now you download the extension from GitHub and add it to Chrome yourself, as described here.
 {{/soon}}
 
 There are two steps. The first gives you the whole ruler. The second is optional, and only for people who want an AI assistant or CI to measure too.
@@ -20,18 +20,14 @@ Read {{page}} and set up LayoutGauge for me.
 2. Pin LayoutGauge, open a website and click the icon.
    {{/released}}
    {{#soon}}
-   You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 26 or newer and Chrome 127 or newer.
+   You need Chrome 127 or newer.
 
-```bash
-git clone {{repo}}.git
-cd LayoutGauge
-npm install
-npm run build
-```
+1. Download [layoutgauge.zip]({{zip}}) and unzip it. Keep the folder, because Chrome runs the extension from it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the unzipped folder, the one with `manifest.json` in it.
+4. Pin LayoutGauge, open a website and click the icon.
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and select the `dist` folder.
-3. Pin LayoutGauge, open a website and click the icon.
+Chrome doesn't update it by itself. For a [new version]({{repo}}/releases), replace the files in the folder and press the reload arrow on `chrome://extensions`.
    {{/soon}}
 
 That's all you need to measure, check and copy results. The extension runs only on the page where you open it, and [sends nothing anywhere](../PRIVACY.md). The [guide](../docs/guide/README.md) shows how to use it.
@@ -50,7 +46,16 @@ It opens its own Chrome window in the background, so it can't see your tabs.
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
 {{/released}}
 {{#soon}}
-Run these lines in the `LayoutGauge` folder from step 1. Keep the folder, because the assistant starts the server from it.
+This part isn't in the ZIP, so you build it yourself. You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 26 or newer and Google Chrome.
+
+```bash
+git clone {{repo}}.git
+cd LayoutGauge
+npm install
+npm run build
+```
+
+Then run the line for your assistant in the same `LayoutGauge` folder. Keep the folder, because the assistant starts the server from it.
 {{/soon}}
 
 **Claude Code**
@@ -92,9 +97,9 @@ These are the steps for an assistant that was asked to set up LayoutGauge. Show 
 5. **Connect yourself** with the line for your program from step 2. In another program, add a local (stdio) MCP server named `layoutgauge` with this command: `{{command}} mcp`.
    {{/released}}
    {{#soon}}
-1. **Build the extension.** Ask the person where to keep the folder, and run the four lines from step 1 there. `node --version` must show 26 or newer. If something is missing, give the person the link and wait.
-2. **Let the person add it to Chrome.** Give them the full path of the `dist` folder and the three points from step 1. Only they can do this. Ask them to tell you when it's done.
-3. **Ask if they also want you to measure pages.** If not, stop here. The extension is complete without it.
+1. **Start with the extension.** Give the person the four points from step 1. Only they can add it to Chrome. Ask them to tell you when it's done.
+2. **Ask if they also want you to measure pages.** If not, stop here. The extension is complete without it.
+3. **Build the command.** Ask the person where to keep the folder, and run the four lines from step 2 there. `node --version` must show 26 or newer. If something is missing, give the person the link and wait.
 4. **Check that the command starts.** In the LayoutGauge folder, `node dist-cli/layoutgauge.js --version` prints a version number. Don't use `npx`, because the package isn't on npm yet.
 5. **Connect yourself** with the line for your program from step 2. In another program, add a local (stdio) MCP server named `layoutgauge`. Its command is `node`, with the full path of `dist-cli/layoutgauge.js` and `mcp` as arguments.
     {{/soon}}
