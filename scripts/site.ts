@@ -10,6 +10,9 @@ const out = join(root, "_site");
 const read = (path: string) => readFile(join(root, path), "utf8");
 // GitHub Actions sets the current name, so links stay right after the repository is renamed.
 const repo = `https://github.com/${process.env.GITHUB_REPOSITORY ?? "kostyrko/LayoutGauge"}`;
+const site = "https://kostyrko.github.io/LayoutGauge";
+/** Set this when the extension is in the Chrome Web Store and the command is on npm, not before. */
+const store = process.env.STORE_URL ?? "";
 
 const GUIDE = [
   "measure-a-gap",
@@ -37,8 +40,9 @@ const picture = (name: string, alt: string) =>
 function pageLink(href: string) {
   if (/^https?:/.test(href)) return href;
   const [, name = "", hash = ""] = /([^/]*?)(?:\.md)?(#.*)?$/.exec(href) ?? [];
+  if (href.endsWith("guide/README.md")) return "guide.html";
   if (GUIDE.includes(name)) return `guide.html${hash || `#${name}`}`;
-  return `${name}.html${hash}`;
+  return `${name.toLowerCase()}.html${hash}`;
 }
 
 function toHtml(markdown: string, { shift = 0, firstId = "" } = {}) {
@@ -115,6 +119,31 @@ async function homePage() {
 const plainPage = async (path: string) =>
   `<div class="document plain"><article>${toHtml(await read(path))}</article></div>`;
 
+/** The install page tells people only what works today, and changes when `store` is set. */
+async function installPage() {
+  const [shown, hidden] = store ? ["released", "soon"] : ["soon", "released"];
+  const home = process.env.SITE_URL ?? site;
+  const [command, config] = store
+    ? ["npx -y layoutgauge", { command: "npx", args: ["-y", "layoutgauge", "mcp"] }]
+    : [
+        'node "$PWD/dist-cli/layoutgauge.js"',
+        { command: "node", args: ["/full/path/to/LayoutGauge/dist-cli/layoutgauge.js", "mcp"] },
+      ];
+  const values: Record<string, string> = {
+    repo,
+    store,
+    command,
+    config: JSON.stringify(config, null, 2).replaceAll("\n", "\n    "),
+    home: `${home}/`,
+    page: `${home}/install.html`,
+  };
+  const markdown = (await read("site/install.md"))
+    .replace(new RegExp(`\\{\\{#${hidden}\\}\\}[\\s\\S]*?\\{\\{/${hidden}\\}\\}\\n?`, "g"), "")
+    .replace(new RegExp(`\\{\\{[#/]${shown}\\}\\}`, "g"), "")
+    .replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? "");
+  return `<div class="document plain"><article>${toHtml(markdown)}</article></div>`;
+}
+
 const pages = {
   index: {
     title: "LayoutGauge: check spacing on any web page",
@@ -125,6 +154,11 @@ const pages = {
     title: "Guide - LayoutGauge",
     description: "How to measure a gap, check it against a target and copy the result.",
     content: await guidePage(),
+  },
+  install: {
+    title: "Install - LayoutGauge",
+    description: "Add LayoutGauge to Chrome, and optionally connect an AI assistant.",
+    content: await installPage(),
   },
   "how-we-measure": {
     title: "How we measure - LayoutGauge",
