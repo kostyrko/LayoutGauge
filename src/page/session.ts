@@ -123,6 +123,7 @@ export function openRuler(onClose: () => void) {
   const host = createHost();
   const stop = new AbortController();
   let settings = defaults();
+  let guidesChanged = false;
 
   let mode: Mode = "gap";
   let tool: Shape["tool"] = "box";
@@ -985,6 +986,7 @@ export function openRuler(onClose: () => void) {
     const { columns: columnSettings, baseline } = settings.guides;
     if (group === "columns") Object.assign(columnSettings, { [field ?? ""]: value });
     else Object.assign(baseline, { [field ?? ""]: value });
+    guidesChanged = true;
     saveGuides(settings);
   }
 
@@ -1504,7 +1506,11 @@ export function openRuler(onClose: () => void) {
   loadSettings().then(
     (saved) => {
       // Someone quick, or a slow computer, can finish a check before the settings arrive.
-      settings = { ...saved, lastTarget: settings.lastTarget || saved.lastTarget };
+      settings = {
+        ...saved,
+        lastTarget: settings.lastTarget || saved.lastTarget,
+        guides: guidesChanged ? settings.guides : saved.guides,
+      };
       if (!target && !gap.input.value) gap.input.value = saved.lastTarget;
       if (!target && !many.input.value) many.input.value = saved.lastTarget;
       version++;

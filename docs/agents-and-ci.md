@@ -93,6 +93,8 @@ This goes from an empty folder to a failing check, and then a passing one.
 
 ## The file
 
+You don't have to write it by hand. Check a gap in the extension and press `Shift+K` to copy it as an entry.
+
 `run` reads `layoutgauge.json` in the current folder, or the file you name: `layoutgauge run checks/cart.json --url …`. A file with a mistake is refused, with the line that is wrong.
 
 | Field       | Meaning                                                                                                                                              |

@@ -76,6 +76,25 @@ test("keeps a target that was typed before the saved settings arrived", async ({
   await expect(page.locator("layoutgauge-ruler #target")).toHaveValue("16±1");
 });
 
+test("keeps guides that were changed before the saved settings arrived", async ({ page }) => {
+  await page.addInitScript(() => {
+    const local = {
+      get: () => new Promise((done) => setTimeout(() => done({}), 1500)),
+      set: async () => {},
+    };
+    Object.assign(window, { chrome: { runtime: { id: "test" }, storage: { local } } });
+  });
+  await open(page, "guide.html");
+  await page.getByRole("button", { name: "Start the ruler" }).click();
+  await expect(page.locator("layoutgauge-ruler")).toHaveCount(1);
+  await page.keyboard.press("Shift+L");
+  const count = page.locator("layoutgauge-ruler").getByLabel("Number of columns");
+  await count.fill("4");
+  await page.waitForTimeout(1600);
+  await expect(count).toHaveValue("4");
+  await expect(page.locator("layoutgauge-ruler svg .column")).toHaveCount(4);
+});
+
 test("does not offer the store or npm before the release", async ({ page }) => {
   await open(page, "install.html");
   const main = page.getByRole("main");
