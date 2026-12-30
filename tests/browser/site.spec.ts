@@ -55,6 +55,27 @@ test("starts the ruler on the guide page and closes it", async ({ page }) => {
   await expect(page.locator("layoutgauge-ruler")).toHaveCount(0);
 });
 
+test("keeps a target that was typed before the saved settings arrived", async ({ page }) => {
+  await page.addInitScript(() => {
+    const local = {
+      get: () => new Promise((done) => setTimeout(() => done({}), 1500)),
+      set: async () => {},
+    };
+    Object.assign(window, { chrome: { runtime: { id: "test" }, storage: { local } } });
+  });
+  await open(page, "index.html");
+  await page.getByRole("button", { name: "Start the ruler" }).click();
+  await expect(page.locator("layoutgauge-ruler")).toHaveCount(1);
+  await pick(page, "back", "invite");
+  await page.keyboard.type("16±1");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1600);
+  await page.keyboard.press("n");
+  await expect(page.locator("layoutgauge-ruler .card:visible")).toHaveCount(0);
+  await pick(page, "row-1", "row-2");
+  await expect(page.locator("layoutgauge-ruler #target")).toHaveValue("16±1");
+});
+
 for (const width of [360, 768, 1280]) {
   test(`fits a ${width} px wide window`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

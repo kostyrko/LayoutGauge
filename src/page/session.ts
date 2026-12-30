@@ -980,7 +980,8 @@ export function openRuler(onClose: () => void) {
   tick();
   loadSettings().then(
     (saved) => {
-      settings = saved;
+      // Someone quick, or a slow computer, can finish a check before the settings arrive.
+      settings = { ...saved, lastTarget: settings.lastTarget || saved.lastTarget };
       if (!target && !gap.input.value) gap.input.value = saved.lastTarget;
       version++;
     },
