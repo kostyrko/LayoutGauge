@@ -2,6 +2,10 @@
 
 ## Next version (not released)
 
+- Check every gap in a row, list or grid against one target, and see which ones are off.
+- Save a screenshot with the lines and the result on it.
+- Scan the page for margins, padding and gaps that are off your spacing scale.
+- Copy a check as a saved check or as a Playwright test.
 - Save checks in a `layoutgauge.json` file and run them with one command, by hand or in CI.
 - Let AI assistants measure, check and run saved checks through an MCP server.
 - Check pages behind a login with a saved sign-in.

@@ -51,7 +51,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `src/page/session.ts` | Holds the state, and connects input, measuring and drawing                                                        |
 | `src/page/`           | Finding elements, reading styles, drawing, cards and settings                                                     |
 | `src/cli/`            | The command and the agent server. They open Chrome and use the same measuring code as the extension.              |
-| `src/background.ts`   | Injects the ruler when you click the icon, and takes the picture for the magnifier and the screenshot                                |
+| `src/background.ts`   | Injects the ruler when you click the icon, and takes the picture for the magnifier and the screenshot             |
 | `tests/control-page/` | A page whose correct numbers are [worked out by hand](tests/control-page/expected.md)                             |
 | `site/`               | The website. `scripts/site.ts` adds the pages from `docs/`, so the guide has one source.                          |
 | `docs/decisions/`     | Why things are built this way                                                                                     |

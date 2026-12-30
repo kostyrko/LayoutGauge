@@ -16,6 +16,7 @@ const GUIDE = [
   "check-a-target",
   "copy-a-result",
   "margins-and-padding",
+  "rows-and-pages",
   "more-tools",
 ];
 
@@ -129,6 +130,11 @@ const pages = {
     title: "How we measure - LayoutGauge",
     description: "What LayoutGauge measures, how it rounds, and its known limits.",
     content: await plainPage("docs/how-we-measure.md"),
+  },
+  "agents-and-ci": {
+    title: "Agents and CI - LayoutGauge",
+    description: "Repeat a check from the command line, in CI, or through an AI assistant.",
+    content: await plainPage("docs/agents-and-ci.md"),
   },
   privacy: {
     title: "Privacy - LayoutGauge",

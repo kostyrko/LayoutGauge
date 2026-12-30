@@ -234,6 +234,15 @@ text.right {
   gap: 6px;
   margin-top: 10px;
 }
+.repeat {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff24;
+  overflow-wrap: anywhere;
+}
+.repeat .row {
+  margin-top: 6px;
+}
 .actions button {
   padding-inline: 7px;
 }
@@ -767,6 +776,7 @@ text.coord {
 .shooting .legend,
 .shooting .lens,
 .shooting .actions,
+.shooting .repeat,
 .shooting .target,
 .shooting .switcher,
 .shooting .picked button {

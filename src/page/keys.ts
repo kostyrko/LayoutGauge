@@ -18,6 +18,8 @@ export type ActionId =
   | "copy"
   | "copy-ai"
   | "screenshot"
+  | "copy-check"
+  | "copy-playwright"
   | "spacing"
   | "layout"
   | "columns"
@@ -87,6 +89,8 @@ export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
       entry("a", "align", "Switch between distance and alignment"),
       entry("c", "copy", "Copy the result for a ticket"),
       entry("Shift+c", "copy-ai", "Copy for AI, with selectors", "Shift C"),
+      entry("Shift+k", "copy-check", "Copy as a saved check, to run it again later", "Shift K"),
+      entry("Shift+p", "copy-playwright", "Copy as a Playwright test", "Shift P"),
       entry("Shift+s", "screenshot", "Save a screenshot with the lines and the result", "Shift S"),
     ],
   },

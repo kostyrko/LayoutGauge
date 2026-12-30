@@ -72,6 +72,8 @@ export interface GapView extends Heading {
     chosen: MetricId | null;
     align: boolean;
     verdict: ({ kind: "pass" | "fail" | "wait" } & VerdictWords) | null;
+    /** The page path that a saved check would hold. Null before there is a result. */
+    path: string | null;
   } | null;
 }
 
@@ -130,6 +132,18 @@ export function gapCard() {
   const notes = h("div", { class: "quiet" });
   const choices = h("div", { class: "choices", role: "radiogroup", "aria-label": "What to check" });
   const { form, input, verdict, showVerdict } = targetForm();
+  const path = h("div", { class: "quiet" });
+  const repeat = h(
+    "div",
+    { class: "repeat" },
+    path,
+    h(
+      "div",
+      { class: "row actions" },
+      keyButton("copy-check", "Copy saved check"),
+      keyButton("copy-playwright", "Copy for Playwright"),
+    ),
+  );
   const actions = h(
     "div",
     { class: "row actions" },
@@ -150,6 +164,7 @@ export function gapCard() {
     form,
     verdict,
     actions,
+    repeat,
   );
   let choicesKey = "";
 
@@ -171,6 +186,8 @@ export function gapCard() {
     actions.hidden = !check;
     choices.hidden = !check || check.metrics.length < 2;
     showVerdict(check?.verdict ?? null);
+    repeat.hidden = !check?.path;
+    setText(path, check?.path ? `To repeat this check. Page path: ${check.path}` : "");
     if (!check) return;
 
     const key = JSON.stringify([check.metrics.map(({ id, value }) => [id, value]), check.chosen]);

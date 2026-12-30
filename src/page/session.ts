@@ -27,6 +27,7 @@ import {
 } from "../core/metrics.ts";
 import { NAME } from "../core/name.ts";
 import { placeLabel } from "../core/place.ts";
+import { playwrightText } from "../core/playwright-check.ts";
 import { aiText, type PairReport, resultText, sizeText } from "../core/report.ts";
 import { scanText } from "../core/scale.ts";
 import { formatNumber, formatPx, parseTarget, type Target } from "../core/target.ts";
@@ -63,6 +64,7 @@ import { bottomBar, copyPanel, guidesPanel, helpPanel, outlineLegend } from "./p
 import { canTakePictures, savePicture, takePicture } from "./picture.ts";
 import { type Row, rowBeyond, rowItemAt, rowOf } from "./row.ts";
 import { rowCard } from "./row-card.ts";
+import { leavesOut, pagePath, savedCheck } from "./save-check.ts";
 import { createScanner } from "./scan.ts";
 import { scrollUnderPointer } from "./scroll.ts";
 import { infoOf, selectorFor } from "./selector.ts";
@@ -110,6 +112,7 @@ const BLOCKED_EVENTS = [
 /** A finger that moves further than this is scrolling, not picking. */
 const TAP_DISTANCE = 10;
 const MESSAGE_TIME = 3000;
+const LONG_MESSAGE_TIME = 6000;
 /** The note about private data takes longer to read. */
 const PICTURE_MESSAGE_TIME = 9000;
 /** Space under the bottom bar. */
@@ -621,8 +624,28 @@ export function openRuler(onClose: () => void) {
       announce("Nothing to copy yet. Measure something first.");
       return;
     }
+    await copyOrShow(text, forAi ? "Copied for AI" : "Copied");
+  }
+
+  async function copyCheck(forPlaywright: boolean) {
+    const pair = currentPair();
+    if (!pair) {
+      announce("Check a gap against a target first.");
+      return;
+    }
+    const saved = savedCheck({ ...pair, a: infoOf(pair.a), b: infoOf(pair.b), target });
+    if (!saved.ok) announce(saved.message, LONG_MESSAGE_TIME);
+    else if (forPlaywright) {
+      await copyOrShow(playwrightText(saved.check), "Copied as a Playwright test");
+    } else {
+      const entry = JSON.stringify(saved.check, null, 2);
+      await copyOrShow(entry, 'Copied. Add it to "checks" in your layoutgauge.json file.');
+    }
+  }
+
+  async function copyOrShow(text: string, done: string) {
     if (await copyText(text, host.shadow)) {
-      announce(forAi ? "Copied for AI" : "Copied");
+      announce(done, done.length > 30 ? LONG_MESSAGE_TIME : MESSAGE_TIME);
       return;
     }
     openPanel("copy");
@@ -739,6 +762,8 @@ export function openRuler(onClose: () => void) {
     copy: () => void copy(false),
     "copy-ai": () => void copy(true),
     screenshot: () => void screenshot(),
+    "copy-check": () => void copyCheck(false),
+    "copy-playwright": () => void copyCheck(true),
     scan: toggleScan,
     spacing: () => toggleSection("spacing"),
     layout: () => toggleSection("layout"),
@@ -1264,7 +1289,13 @@ export function openRuler(onClose: () => void) {
       a: picked(pair.a),
       b: picked(pair.b),
       notes,
-      check: { metrics, chosen: chosen?.id ?? null, align: view === "align", verdict },
+      check: {
+        ...{ metrics, chosen: chosen?.id ?? null, align: view === "align", verdict },
+        path:
+          result.state === "done" && result.metric
+            ? pagePath() + (leavesOut() ? ", without the part after ? or #" : "")
+            : null,
+      },
     });
     place(gap.element, between(boxA, boxB), [boxA, boxB]);
   }

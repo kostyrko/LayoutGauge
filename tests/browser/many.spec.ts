@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { parseChecks } from "../../src/core/saved-check.ts";
 import { expect, type Ruler, test } from "./ruler.ts";
 
 const openOn = async (ruler: Ruler, page: string) => {
@@ -210,4 +211,54 @@ test("the scan works by keyboard, and leaves the page usable", async ({ ruler })
   await ruler.press("w");
   await expect(ruler.hint).toContainText("Choose a finding");
   await expect(ruler.tool("Gap")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("R18 a copied check loads as the same elements, axis, target and viewport", async ({
+  ruler,
+}) => {
+  await ruler.page.goto(`${ruler.origin}/index.html?token=private#part`);
+  await ruler.open();
+  await ruler.pick("#gap-a", "#gap-b");
+  await expect(ruler.card.locator(".repeat")).toBeHidden();
+  await ruler.press("Shift+K");
+  await expect(ruler.hint).toContainText("Check the gap against a target first");
+  await ruler.check("16±1");
+  await expect(ruler.card).toContainText("Page path: /index.html, without the part after ? or #");
+  await ruler.card.getByRole("button", { name: "Copy saved check" }).click();
+  await expect(ruler.hint).toContainText("layoutgauge.json");
+  const entry = await ruler.readClipboard();
+  expect(entry).not.toMatch(/private|127\.0\.0\.1/);
+  expect(parseChecks(`{ "version": 1, "checks": [${entry}] }`)).toEqual({
+    ok: true,
+    checks: [
+      {
+        name: "Gap: div#gap-a and div#gap-b",
+        path: "/index.html",
+        viewport: { width: 1280, height: 800 },
+        a: '[data-testid="gap-a"]',
+        b: '[data-testid="gap-b"]',
+        measure: "gap-x",
+        expected: 16,
+        tolerance: 1,
+      },
+    ],
+  });
+
+  await ruler.press("Shift+P");
+  await expect(ruler.hint).toContainText("Playwright");
+  const copied = await ruler.readClipboard();
+  expect(copied).toContain('await page.goto("/index.html");');
+  expect(copied).toContain("gap-x should be 16±1 px");
+  expect(copied).not.toContain("private");
+});
+
+test("an overlap can't be saved as a gap", async ({ ruler }) => {
+  await ruler.page.evaluate(() => document.body.classList.add("overlap"));
+  await ruler.open();
+  await ruler.pick("#gap-a", "#gap-b");
+  await ruler.check("16");
+  await expect(ruler.verdict).toContainText("Fail: the elements overlap");
+  await expect(ruler.card.locator(".repeat")).toBeHidden();
+  await ruler.press("Shift+K");
+  await expect(ruler.hint).toContainText("there is no gap to save");
 });
