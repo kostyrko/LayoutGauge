@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-cli/
 _site/
 test-results/
 playwright-report/

@@ -180,7 +180,7 @@ export interface VerdictWords {
 }
 
 /** Which way a value is wrong, in words that need no plus or minus sign. */
-function wrongWay({ id, path }: Metric, difference: number): string {
+export function wrongWay({ id, path }: Metric, difference: number): string {
   if (!id.startsWith("align-")) return difference > 0 ? "too large" : "too small";
   if (path.startsWith("vertical")) return difference > 0 ? "too low" : "too high";
   return difference > 0 ? "too far right" : "too far left";
