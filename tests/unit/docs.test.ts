@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { hintFor } from "../../src/core/hints.ts";
 import { NAME } from "../../src/core/name.ts";
+import { judgeBoxes } from "../../src/core/saved-check.ts";
 import { actionFor, KEY_GROUPS } from "../../src/page/keys.ts";
 
 const read = (path: string) =>
@@ -21,6 +22,14 @@ it("runs the action that the help screen lists for every key", () => {
 it("finds letters on a keyboard with another alphabet", () => {
   const event = { key: "с", code: "KeyC", shiftKey: false } as KeyboardEvent;
   expect(actionFor(event)).toBe("copy");
+});
+
+it("shows the tool's real answer on the home page and in the README", () => {
+  const back = { left: 0, top: 0, right: 80, bottom: 40 };
+  const invite = { left: 99.5, top: 0, right: 180, bottom: 40 };
+  const { text } = judgeBoxes(back, invite, "gap-x", { expected: 16, tolerance: 1 });
+  expect(read("site/home.html")).toContain(`Fail: ${text}`);
+  expect(read("README.md")).toContain(`Fail: ${text}`);
 });
 
 it("asks for only the three planned permissions and has one name", () => {

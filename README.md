@@ -2,9 +2,25 @@
 
 Click two elements on any web page, type `16±1`, and see whether the spacing passes. Then copy the result into a ticket or give it to an AI assistant.
 
+You point at a gap and set the target once. After that, you, an AI assistant or an automated test can check it again:
+
+- **Exact:** real numbers from the browser, not guesses from a screenshot.
+- **Consistent:** the same rules and a clear result every time.
+- **Ready to use:** no measuring script to write for each check.
+
+### Why give an AI a ruler?
+
+| Without a measuring tool                                                            | With LayoutGauge                                                     |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| An AI often checks a layout from a screenshot, where a few pixels are easy to miss. | It asks one ready tool, through an MCP server.                       |
+| To be exact, it has to write a measuring script, often again for the next check.    | It gets the exact gap from the browser.                              |
+| Those scripts can differ, so the same gap can be judged in different ways.          | The rules are the same every time, and the same as in the extension. |
+
+A real answer: `Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too large`
+
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutGauge is a Chrome extension for testers, designers and developers. It is in development and not in the Chrome Web Store yet.
+LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. Everything is still in development: the extension is not in the Chrome Web Store yet, and the extra part is not on npm yet.
 
 - [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)

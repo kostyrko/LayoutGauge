@@ -1,6 +1,6 @@
 # Agents and CI
 
-The extension works without anything on this page. Use this to repeat a check from the command line, in CI, or through an AI assistant.
+The extension works without anything on this page. Use this to repeat a check from the command line, in CI, or through an AI assistant. You get exact numbers from the browser and the same rules every time, with no measuring script to write.
 
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
 
