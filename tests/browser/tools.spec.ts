@@ -169,8 +169,14 @@ test("F-59 the introduction opens beside the ruler until it is turned off", asyn
   const page = await context.newPage();
   await page.goto(`${worker?.url().replace("background.js", "")}welcome.html`);
   await expect(page.locator("body")).toContainText("open at the bottom of the page");
+  const hide = page.getByRole("checkbox", { name: "Don't show this again" });
+  await expect(hide).not.toBeChecked();
+  await hide.check();
+  await page.reload();
+  await expect(hide).toBeChecked();
+  await page.screenshot({ path: test.info().outputPath("welcome.png") });
   const closed = page.waitForEvent("close");
-  await page.getByRole("button", { name: "Don't show this again" }).click();
+  await page.getByRole("button", { name: "Start measuring" }).click();
   await closed;
   await ruler.page.reload();
   await expect.poll(popups).toEqual([]);

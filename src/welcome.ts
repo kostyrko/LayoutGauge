@@ -8,9 +8,20 @@ const on = (id: string, action?: () => Promise<unknown>) =>
   });
 
 on("start");
-on("hide", () => chrome.storage.local.set({ [WELCOME_HIDDEN]: true }));
 on("guide", () => chrome.tabs.create({ url: GUIDE_URL }));
 on("help", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id !== undefined) await chrome.tabs.sendMessage(tab.id, "help");
 });
+
+// Saved at once, because clicking the page closes the pop-up too.
+const hide = document.querySelector<HTMLInputElement>("#hide");
+if (hide) {
+  hide.addEventListener("change", () =>
+    chrome.storage.local.set({ [WELCOME_HIDDEN]: hide.checked }),
+  );
+  // It is already ticked when someone opens the introduction again from the help.
+  chrome.storage.local.get(WELCOME_HIDDEN).then((saved) => {
+    hide.checked = !!saved[WELCOME_HIDDEN];
+  });
+}
