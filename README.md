@@ -6,6 +6,7 @@ Click two elements on any web page, type `16±1`, and see whether the spacing pa
 
 LayoutGauge is a Chrome extension for testers, designers and developers. It is in development and not in the Chrome Web Store yet.
 
+- [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
 - [How we measure](docs/how-we-measure.md): read this when a number surprises you
 - [Privacy](PRIVACY.md): nothing leaves your computer
@@ -16,8 +17,8 @@ LayoutGauge is a Chrome extension for testers, designers and developers. It is i
 You need [Node.js](https://nodejs.org) 26 or newer and Chrome 127 or newer.
 
 ```bash
-git clone https://github.com/kostyrko/LayoutProof.git layoutgauge
-cd layoutgauge
+git clone https://github.com/kostyrko/LayoutGauge.git
+cd LayoutGauge
 npm install
 npm run build
 ```

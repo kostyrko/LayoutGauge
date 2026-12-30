@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, "..");
 const out = join(root, "_site");
 const read = (path: string) => readFile(join(root, path), "utf8");
 // GitHub Actions sets the current name, so links stay right after the repository is renamed.
-const repo = `https://github.com/${process.env.GITHUB_REPOSITORY ?? "kostyrko/LayoutProof"}`;
+const repo = `https://github.com/${process.env.GITHUB_REPOSITORY ?? "kostyrko/LayoutGauge"}`;
 
 const GUIDE = [
   "measure-a-gap",
