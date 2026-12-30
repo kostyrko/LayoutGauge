@@ -205,7 +205,7 @@ main > .hero {
   margin-top: 28px;
 }
 
-/* The logo as a layout: block A, a distance and block B. */
+/* The icon's shape as a layout: block A, a distance and block B. */
 main > .blocks {
   display: grid;
   grid-template-columns: 1fr 1fr;

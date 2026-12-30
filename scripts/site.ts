@@ -171,7 +171,7 @@ for (const [from, to] of [
   ["site/style.css", "style.css"],
   ["site/site.js", "site.js"],
   ["dist/ruler.js", "ruler.js"],
-  ["public/icons/128.png", "icon.png"],
+  ["site/icon.png", "icon.png"],
   ["docs/guide/images", "images"],
   [`${font}/files/archivo-latin-wdth-normal.woff2`, "archivo.woff2"],
   [`${font}/LICENSE`, "archivo-licence.txt"],

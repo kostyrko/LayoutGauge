@@ -22,7 +22,7 @@ test("finds the three mistakes on the home page with the real ruler", async ({ p
   await pick(page, "back", "invite");
   await page.keyboard.type("16±1");
   await page.keyboard.press("Enter");
-  await expect(card).toContainText("+3.5 px");
+  await expect(card).toContainText("Fail: 3.5 px too large");
 
   const startAgain = async () => {
     await page.keyboard.press("n");
@@ -109,7 +109,7 @@ for (const [name, viewport] of [
     await page.keyboard.type("65");
     await page.keyboard.press("Enter");
     await expect(page.locator("layoutgauge-ruler .verdict:visible")).toHaveText(
-      "Fail: 64 px, expected 65, -1 px",
+      "Fail: 1 px too small Measured 64 px, expected 65 px",
     );
   });
 }
