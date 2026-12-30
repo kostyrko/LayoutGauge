@@ -263,3 +263,17 @@ test("an overlap can't be saved as a gap", async ({ ruler }) => {
   await ruler.press("Shift+K");
   await expect(ruler.hint).toContainText("there is no gap to save");
 });
+
+test("in a small or zoomed window the scan stays above the bar", async ({ ruler }) => {
+  await ruler.page.setViewportSize({ width: 360, height: 640 });
+  await ruler.open();
+  await ruler.press("w");
+  await expect
+    .poll(async () => {
+      const panel = await scanPanel(ruler).boundingBox();
+      const bar = await ruler.host.getByRole("toolbar").boundingBox();
+      return panel && bar ? bar.y - (panel.y + panel.height) : -1;
+    })
+    .toBeGreaterThanOrEqual(0);
+  await expect(scanPanel(ruler).getByRole("button", { name: "Copy list" })).toBeInViewport();
+});

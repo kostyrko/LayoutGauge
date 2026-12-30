@@ -135,6 +135,10 @@ export function openRuler(onClose: () => void) {
   let cursor: Element | null = null;
   let hovered: Element | null = null;
   let pointer: Point | null = null;
+  /** The crosshair and the lens follow the arrow keys until the pointer moves again. */
+  let byKeyboard = false;
+  /** Where the pointer last was, on the page or on the ruler. */
+  let restingAt: Point | null = null;
   let pressed: Point | null = null;
   let alt = false;
   let view: "distance" | "align" = "distance";
@@ -835,6 +839,11 @@ export function openRuler(onClose: () => void) {
       if (ours && event.type === "focusin" && other instanceof Element && other !== host.element) {
         pageFocus = other;
       }
+      // With no tool on, Tab belongs to the page, and it can still lead here.
+      if (ours && event.type === "focusin" && path[0] instanceof HTMLElement) {
+        described = path[0].dataset.about ?? null;
+        version++;
+      }
       return;
     }
     if (event instanceof KeyboardEvent) {
@@ -852,6 +861,17 @@ export function openRuler(onClose: () => void) {
     else onControl(event, origin);
   }
 
+  /**
+   * Chrome also reports a move when something changes under a pointer that stands still. That must
+   * not take over from someone who is using the keyboard.
+   */
+  function reallyMoved({ clientX: x, clientY: y, movementX, movementY }: PointerEvent) {
+    const moved = restingAt ? restingAt.x !== x || restingAt.y !== y : !!(movementX || movementY);
+    restingAt = { x, y };
+    if (moved) byKeyboard = false;
+    return moved;
+  }
+
   /** Pointing at a tool explains it at once. After a click, the next step is more useful. */
   function explain(id: string | null) {
     if (id !== used) used = null;
@@ -863,9 +883,10 @@ export function openRuler(onClose: () => void) {
 
   /** With no tool on, the page gets the pointer. The crosshair and the lens only follow it. */
   function followOverPage(event: PointerEvent) {
-    explain(null);
-    if (event.type === "pointermove") pointer = { x: event.clientX, y: event.clientY };
-    else if (event.type === "pointerout" && !event.relatedTarget) pointer = null;
+    if (event.type === "pointermove") {
+      if (reallyMoved(event)) explain(null);
+      pointer = { x: event.clientX, y: event.clientY };
+    } else if (event.type === "pointerout" && !event.relatedTarget) pointer = null;
     else return;
     if (crosshair || magnified) version++;
   }
@@ -883,7 +904,7 @@ export function openRuler(onClose: () => void) {
     if (!(event instanceof PointerEvent)) return;
     const point = { x: event.clientX, y: event.clientY };
     if (event.type === "pointermove") {
-      explain(null);
+      if (reallyMoved(event)) explain(null);
       alt = event.altKey;
       const moved = !pointer || pointer.x !== point.x || pointer.y !== point.y;
       pointer = point;
@@ -947,11 +968,12 @@ export function openRuler(onClose: () => void) {
 
   function onControl(event: Event, origin: Element) {
     version++;
-    if (event.type === "pointermove") {
+    if (event instanceof PointerEvent && event.type === "pointermove") {
       // The browser doesn't report leaving the shield, because both are in the same shadow root.
       pointer = null;
       hovered = null;
-      explain(origin.closest<HTMLElement>("[data-about]")?.dataset.about ?? null);
+      const about = origin.closest<HTMLElement>("[data-about]")?.dataset.about ?? null;
+      if (reallyMoved(event)) explain(about);
     }
     if (event.type === "mousedown" && !origin.closest("input, textarea, label, .panel")) {
       event.preventDefault();
@@ -1024,6 +1046,8 @@ export function openRuler(onClose: () => void) {
     }
     if (event.type !== "keydown" || modified || event.isComposing) return;
     version++;
+    const arrow = event.key.startsWith("Arrow");
+    if (!typing && (arrow || !pointer)) byKeyboard = true;
 
     if (event.key === "Tab") {
       event.preventDefault();
@@ -1036,6 +1060,11 @@ export function openRuler(onClose: () => void) {
       else if (event.key === "Enter" && origin === scanner.input) scanner.scan();
       else return;
       event.preventDefault();
+      return;
+    }
+    if (arrow && ours && origin instanceof HTMLElement && origin.role === "radio") {
+      event.preventDefault();
+      chooseBeside(origin, event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1);
       return;
     }
     const activates = event.key === "Enter" || event.key === " ";
@@ -1053,7 +1082,42 @@ export function openRuler(onClose: () => void) {
     if (/^[\d.,-]$/.test(event.key) && !zooms) focusTarget(event.key);
     else if (mode === "draw" && event.shiftKey && event.key.startsWith("Arrow") && action) {
       shape = nudge(shape, tool, action as Direction, 10);
-    } else if (action) actions[action]();
+    } else if (action) {
+      actions[action]();
+      sayState(action);
+    }
+  }
+
+  /** A shortcut leaves the focus where it is, so a screen reader has to be told what changed. */
+  function sayState(action: ActionId) {
+    const drawing = mode === "draw" && tool;
+    const states: Partial<Record<ActionId, [string, boolean]>> = {
+      gap: ["Gap", mode === "gap"],
+      row: ["Row", mode === "row"],
+      element: ["Element", mode === "element"],
+      box: ["Box", drawing === "box"],
+      line: ["Line", drawing === "line"],
+      crosshair: ["Crosshair", crosshair],
+      magnifier: ["Magnifier", magnified],
+      columns: ["Column guides", guidesShown.columns],
+      baseline: ["Baseline guides", guidesShown.baseline],
+      outline: ["Outlines", !!removeOutlines],
+      pause: ["Pause", paused],
+      bar: ["Bar and cards", cardsShown],
+    };
+    const state = states[action];
+    if (state) setText(live, `${state[0]} ${state[1] ? "on" : "off"}`);
+    // Turning it on already says what was found.
+    else if (action === "scan" && !scanner.isOn()) setText(live, "Scan off");
+  }
+
+  /** In a group of choices, the arrow keys go to the next choice, as they do in a form. */
+  function chooseBeside(origin: HTMLElement, by: 1 | -1) {
+    const group = origin.closest("[role=radiogroup]");
+    const options = [...(group?.querySelectorAll<HTMLElement>("[role=radio]") ?? [])];
+    const next = options[(options.indexOf(origin) + by + options.length) % options.length];
+    next?.focus();
+    next?.click();
   }
 
   function moveFocus(by: 1 | -1) {
@@ -1218,7 +1282,7 @@ export function openRuler(onClose: () => void) {
     const found = scanner.draw();
     if (found) shapes.push(...found.shapes);
 
-    const at = paused ? null : pointer;
+    const at = paused ? null : byKeyboard ? keyboardPoint() : pointer;
     if (crosshair && at) shapes.push(...crosshairDrawing(at, toPage(at), size));
     host.svg.replaceChildren(...shapes);
     if (magnified) lens.draw(at, settings.zoom, shapes);
@@ -1244,6 +1308,16 @@ export function openRuler(onClose: () => void) {
       for (const card of cards) card.hidden = true;
     }
     renderBar(pair, candidate, !!missing || (mode === "row" && !!a && !row));
+    host.root.style.setProperty("--bar", `${bar.element.offsetHeight}px`);
+  }
+
+  /** Where the arrow keys are: the end of a drawn line, or the corner of the chosen element. */
+  function keyboardPoint(): Point {
+    if (shape) return { x: shape.to.x - scrollX, y: shape.to.y - scrollY };
+    const element = alive(cursor) ?? alive(b) ?? alive(a);
+    if (!element) return { x: innerWidth / 2, y: innerHeight / 2 };
+    const { left, top } = boxOf(element);
+    return { x: left, y: top };
   }
 
   function picked(element: Element | null): Picked {

@@ -448,8 +448,10 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 172px;
-  margin-top: 8px;
+  max-height: 180px;
+  /* Room for the focus ring, which the scrolling edge would cut off. */
+  margin: 4px -4px -4px;
+  padding: 4px;
   overflow: auto;
 }
 .found > * {
@@ -481,8 +483,8 @@ h3 {
   display: flex;
   flex-direction: column;
   width: 320px;
-  /* The bar stays free below it. */
-  max-height: calc(100vh - 140px);
+  /* The bar stays free below it. It is taller in a narrow window, or when the page is zoomed. */
+  max-height: max(180px, calc(100vh - var(--bar, 100px) - 36px));
 }
 .scan .found {
   flex: 0 1 auto;
@@ -705,6 +707,7 @@ text.coord {
   margin-top: 4px;
 }
 .help a {
+  padding-block: 4px;
   color: #57dcea;
 }
 .panel.guides {
