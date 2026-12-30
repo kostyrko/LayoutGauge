@@ -1,5 +1,5 @@
 // The cards beside a measurement. Each one keeps its elements, so typing is never interrupted.
-import type { Metric, MetricId } from "../core/metrics.ts";
+import type { Heading, Metric, MetricId, VerdictWords } from "../core/metrics.ts";
 import { formatNumber, formatPx } from "../core/target.ts";
 import type { BoxModel, Sides } from "./box-model.ts";
 import { h, setText } from "./dom.ts";
@@ -15,33 +15,90 @@ export function button(action: ActionId, label: string, props: Record<string, st
   );
 }
 
-const names = () => {
-  const a = h("span");
-  const b = h("span");
-  const second = h("span", {}, "  ", h("b", { class: "b" }, "B"), " ", b);
-  const element = h("div", { class: "names" }, h("b", { class: "a" }, "A"), " ", a, second);
-  return { a, b, second, element };
-};
+/** A button that also shows its key, so people learn the shortcut while they use the mouse. */
+function keyButton(action: ActionId, label: string, props: Record<string, string> = {}) {
+  const item = button(action, label, props);
+  item.append(h("kbd", { "aria-hidden": "true" }, shownKey(action).replace("Shift ", "⇧")));
+  return item;
+}
 
-export interface GapView {
-  heading: string;
-  a: string;
-  b: string;
+export interface Picked {
+  name: string;
+  /** Empty when the element is missing. */
+  size: string;
+}
+
+function pickedRow(letter: "A" | "B") {
+  const name = h("span", { class: "name" });
+  const size = h("span", { class: "size" });
+  const change = h(
+    "button",
+    {
+      type: "button",
+      class: "plain",
+      "data-do": `change-${letter.toLowerCase()}`,
+      "aria-label": `Change ${letter}`,
+      title: `Pick a different element ${letter}`,
+    },
+    "Change",
+  );
+  const element = h(
+    "div",
+    { class: "picked" },
+    h("b", { class: letter.toLowerCase() }, letter),
+    " ",
+    name,
+    " ",
+    size,
+    change,
+  );
+  return {
+    element,
+    change,
+    update(view: Picked) {
+      setText(name, view.name);
+      setText(size, view.size);
+    },
+  };
+}
+
+export interface GapView extends Heading {
+  a: Picked;
+  b: Picked;
   notes: string;
   /** Null when an element is missing, so there is nothing to check or copy. */
   check: {
     metrics: Metric[];
     chosen: MetricId | null;
     align: boolean;
-    verdict: { kind: "pass" | "fail" | "wait"; text: string } | null;
+    verdict: ({ kind: "pass" | "fail" | "wait" } & VerdictWords) | null;
   } | null;
 }
 
 export function gapCard() {
-  const heading = h("div", { class: "big" });
-  const label = names();
+  const views = {
+    distance: h("button", { type: "button", "data-do": "distance" }, "Distance"),
+    alignment: h("button", { type: "button", "data-do": "alignment" }, "Alignment"),
+  };
+  const switcher = h(
+    "div",
+    {
+      class: "switcher",
+      role: "group",
+      "aria-label": "Compare",
+      title: `Switch (${shownKey("align")})`,
+    },
+    views.distance,
+    views.alignment,
+  );
+  const value = h("span", { class: "value" });
+  const words = h("span");
+  const heading = h("div", { class: "big" }, value, " ", words);
+  const caption = h("div", { class: "quiet" });
+  const first = pickedRow("A");
+  const second = pickedRow("B");
   const notes = h("div", { class: "quiet" });
-  const choices = h("div", { class: "row", role: "radiogroup", "aria-label": "What to check" });
+  const choices = h("div", { class: "choices", role: "radiogroup", "aria-label": "What to check" });
   const input = h("input", {
     id: "target",
     placeholder: "16±1",
@@ -53,27 +110,28 @@ export function gapCard() {
     "div",
     { class: "row target" },
     h("label", { for: "target" }, "Target"),
-    input,
-    "px",
+    h("span", { class: "field" }, input, h("span", { class: "unit" }, "px")),
     h("button", { type: "button", class: "main", "data-do": "apply" }, "Check"),
   );
-  const verdict = h("div", { id: "verdict", class: "verdict" });
-  const align = button("align", "Alignment");
+  const verdictTitle = h("div", { class: "title" });
+  const verdictDetail = h("div");
+  const verdict = h("div", { id: "verdict", class: "verdict" }, verdictTitle, " ", verdictDetail);
   const actions = h(
     "div",
-    { class: "row" },
-    button("copy", "Copy result"),
-    button("copy-ai", "Copy for AI"),
-    align,
-    button("new", "New"),
+    { class: "row actions" },
+    keyButton("copy", "Copy result"),
+    keyButton("copy-ai", "Copy for AI"),
+    keyButton("new", "New", { class: "plain" }),
   );
   const element = h(
     "div",
     { class: "card", role: "group", "aria-label": "Measured gap" },
+    switcher,
     heading,
-    label.element,
-    notes,
+    caption,
     choices,
+    h("div", { class: "pair" }, first.element, second.element),
+    notes,
     form,
     verdict,
     actions,
@@ -81,12 +139,19 @@ export function gapCard() {
   let choicesKey = "";
 
   function update(view: GapView) {
-    setText(heading, view.heading);
-    setText(label.a, view.a);
-    setText(label.b, view.b);
+    setText(value, view.value ?? "");
+    value.hidden = view.value === null;
+    setText(words, view.text);
+    setText(caption, view.caption);
+    caption.hidden = !view.caption;
+    first.update(view.a);
+    second.update(view.b);
     setText(notes, view.notes);
     notes.hidden = !view.notes;
     const { check } = view;
+    switcher.hidden = !check;
+    first.change.hidden = !check;
+    second.change.hidden = !check;
     form.hidden = !check;
     actions.hidden = !check;
     choices.hidden = !check || check.metrics.length < 2;
@@ -108,7 +173,9 @@ export function gapCard() {
               "aria-checked": String(metric.id === check.chosen),
               "data-choose": metric.id,
             },
-            `${metric.label} ${formatNumber(metric.value)}`,
+            h("span", {}, metric.label),
+            " ",
+            h("b", {}, formatNumber(metric.value)),
           ),
         ),
       );
@@ -116,10 +183,12 @@ export function gapCard() {
         choices.querySelector<HTMLElement>(`[data-choose="${focusedId}"]`)?.focus();
       }
     }
-    setText(align, check.align ? "Distance" : "Alignment");
+    views.distance.setAttribute("aria-pressed", String(!check.align));
+    views.alignment.setAttribute("aria-pressed", String(check.align));
     if (check.verdict) {
       verdict.className = `verdict ${check.verdict.kind}`;
-      setText(verdict, check.verdict.text);
+      setText(verdictTitle, check.verdict.title);
+      setText(verdictDetail, check.verdict.detail);
     }
   }
   return { element, input, update };
@@ -173,25 +242,25 @@ function layoutSection({ container, item }: LayoutFacts) {
 
 export function elementCard() {
   const heading = h("div", { class: "big" });
-  const label = names();
-  label.second.hidden = true;
+  const picked = pickedRow("A");
+  picked.change.hidden = true;
   const notes = h("div", { class: "quiet" });
   const details = h("div");
-  const spacing = button("spacing", "Spacing");
-  const layout = button("layout", "Flex and grid");
+  const spacing = keyButton("spacing", "Spacing");
+  const layout = keyButton("layout", "Flex and grid");
   const copy = h(
     "div",
-    { class: "row" },
-    button("copy", "Copy size"),
-    button("copy-ai", "Copy for AI"),
+    { class: "row actions" },
+    keyButton("copy", "Copy size"),
+    keyButton("copy-ai", "Copy for AI"),
   );
   const toggles = h("div", { class: "row" }, spacing, layout);
   const element = h(
     "div",
-    { class: "card", role: "group", "aria-label": "Element details" },
+    { class: "card element", role: "group", "aria-label": "Element details" },
     heading,
-    label.element,
     notes,
+    h("div", { class: "pair" }, picked.element),
     details,
     toggles,
     copy,
@@ -199,7 +268,7 @@ export function elementCard() {
 
   function update(view: ElementView) {
     setText(heading, view.size);
-    setText(label.a, view.name);
+    picked.update({ name: view.name, size: "" });
     setText(notes, view.note);
     notes.hidden = !view.note;
     const lost = view.facts.length === 0;
@@ -225,7 +294,12 @@ export function drawCard() {
     { class: "card", role: "group", "aria-label": "Drawn shape" },
     heading,
     facts,
-    h("div", { class: "row" }, button("copy", "Copy size"), button("new", "Clear")),
+    h(
+      "div",
+      { class: "row actions" },
+      keyButton("copy", "Copy size"),
+      keyButton("new", "Clear", { class: "plain" }),
+    ),
   );
   return {
     element,

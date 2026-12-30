@@ -7,17 +7,19 @@ import {
   check,
   describeAlignment,
   describeRelation,
+  distanceHeading,
   distanceMetrics,
   type Metric,
   type MetricId,
   verdictText,
+  verdictWords,
 } from "../core/metrics.ts";
 import { NAME } from "../core/name.ts";
 import { placeLabel } from "../core/place.ts";
 import { aiText, type PairReport, resultText, sizeText } from "../core/report.ts";
 import { formatNumber, formatPx, parseTarget, type Target } from "../core/target.ts";
 import { overlayScale, readBoxModel } from "./box-model.ts";
-import { drawCard, elementCard, gapCard } from "./cards.ts";
+import { drawCard, elementCard, gapCard, type Picked } from "./cards.ts";
 import { copyText } from "./clipboard.ts";
 import { h, setText } from "./dom.ts";
 import {
@@ -86,6 +88,8 @@ export function openRuler(onClose: () => void) {
   let tool: Shape["tool"] = "box";
   let a: Element | null = null;
   let b: Element | null = null;
+  /** The element that "Change" took out, until another one takes its place. */
+  let replaced: { letter: "A" | "B"; element: Element } | null = null;
   /** Element chosen with the arrow keys before it is selected. */
   let cursor: Element | null = null;
   let hovered: Element | null = null;
@@ -185,7 +189,27 @@ export function openRuler(onClose: () => void) {
     gap.input.value = settings.lastTarget;
   }
 
+  /** Lets the next click replace A or B, while the other one stays. */
+  function change(letter: "A" | "B") {
+    const element = letter === "A" ? a : b;
+    if (!element) return;
+    replaced = { letter, element };
+    if (letter === "A") a = null;
+    else b = null;
+    cursor = null;
+    resetCheck();
+    releaseFocus();
+    setText(live, `Click the new element ${letter}`);
+  }
+
+  function restoreReplaced() {
+    if (replaced?.letter === "A") a = replaced.element;
+    if (replaced?.letter === "B") b = replaced.element;
+    replaced = null;
+  }
+
   function clearSelection() {
+    replaced = null;
     a = null;
     b = null;
     cursor = null;
@@ -196,6 +220,10 @@ export function openRuler(onClose: () => void) {
 
   function pin(element: Element) {
     cursor = null;
+    if (replaced?.letter === "A" && element === b) {
+      announce("That is already element B. Choose a different one.");
+      return;
+    }
     if (mode === "element" || !alive(a)) {
       if (element === b) b = null;
       a = element;
@@ -205,12 +233,13 @@ export function openRuler(onClose: () => void) {
     } else {
       b = element;
     }
+    replaced = null;
     resetCheck();
-    const last = b ?? a;
-    if (last) setText(live, `Selected ${nameOf(last)}`);
+    setText(live, `Selected ${nameOf(element)}`);
   }
 
   function setMode(next: Mode) {
+    restoreReplaced();
     if (next === "draw" && mode === "draw") tool = tool === "box" ? "line" : "box";
     if (next === "draw" || mode === "draw") clearSelection();
     if (next === "element") b = null;
@@ -224,9 +253,9 @@ export function openRuler(onClose: () => void) {
       shape = nudge(shape, tool, direction, 1);
       return;
     }
-    const from = alive(cursor) ?? alive(b) ?? alive(a);
+    const from = alive(cursor) ?? (replaced ? null : (alive(b) ?? alive(a)));
     if (!from) {
-      cursor = alive(hovered) ?? document.body;
+      cursor = alive(hovered) ?? alive(replaced?.element ?? null) ?? document.body;
       return;
     }
     let next = neighbour(from, direction);
@@ -313,9 +342,8 @@ export function openRuler(onClose: () => void) {
     );
   }
 
-  function toggleAlign() {
-    if (!currentPair()) return;
-    const next = view === "align" ? "distance" : "align";
+  function setView(next: typeof view) {
+    if (!currentPair() || view === next) return;
     resetCheck();
     view = next;
     if (next === "align") gap.input.value = "0";
@@ -407,6 +435,7 @@ export function openRuler(onClose: () => void) {
       shape = null;
       drawing = false;
     } else if (cursor) cursor = null;
+    else if (replaced) restoreReplaced();
     else if (b) {
       b = null;
       resetCheck();
@@ -427,7 +456,7 @@ export function openRuler(onClose: () => void) {
     new: clearSelection,
     target: focusTarget,
     choice: chooseNext,
-    align: toggleAlign,
+    align: () => setView(view === "align" ? "distance" : "align"),
     copy: () => void copy(false),
     "copy-ai": () => void copy(true),
     spacing: () => toggleSection("spacing"),
@@ -454,6 +483,10 @@ export function openRuler(onClose: () => void) {
     ...actions,
     target: () => focusTarget(),
     apply: applyTarget,
+    distance: () => setView("distance"),
+    alignment: () => setView("align"),
+    "change-a": () => change("A"),
+    "change-b": () => change("B"),
     close,
     forget: () => {
       settings = defaults();
@@ -735,9 +768,11 @@ export function openRuler(onClose: () => void) {
     const candidate = paused ? null : (alive(cursor) ?? alive(hovered));
     const candidateBox = candidate && boxOf(candidate);
     const missing = lostText();
-    // Alt compares with A for a moment. Before B is selected, pointing already does the same.
-    const compares = !!first && !!candidate && candidate !== first && !isFrame(candidate);
-    const preview = compares && (alt || (mode === "gap" && !b));
+    // Pointing compares with A, or with B while A is being replaced.
+    const anchor = replaced?.letter === "A" ? second : first;
+    // Alt compares for a moment. Before both are selected, pointing already does the same.
+    const compares = !!anchor && !!candidate && candidate !== anchor && !isFrame(candidate);
+    const preview = compares && (alt || (mode === "gap" && (!b || !!replaced)));
     let label = "";
 
     if (first) {
@@ -747,25 +782,32 @@ export function openRuler(onClose: () => void) {
       if (model && scale) shapes.push(...boxModelDrawing(box, model, scale));
       shapes.push(...outlineBox(box, "a tint-a"));
     }
-    if (second && !preview) shapes.push(...outlineBox(boxOf(second), "b tint-b"));
+    const showsSecond = second && (!preview || second === anchor);
+    if (showsSecond) shapes.push(...outlineBox(boxOf(second), "b tint-b"));
     if (candidate && candidateBox && candidate !== first && candidate !== second) {
-      shapes.push(...outlineBox(candidateBox, preview ? "b" : "hover", !preview));
+      shapes.push(
+        ...outlineBox(candidateBox, preview ? (anchor === first ? "b" : "a") : "hover", !preview),
+      );
       label = isFrame(candidate)
         ? "Can't measure inside this frame"
         : `${nameOf(candidate)}  ${formatNumber(width(candidateBox))} × ${formatPx(height(candidateBox))}`;
     }
-    if (first && preview && candidateBox) {
-      const relation = relate(boxOf(first), candidateBox);
-      shapes.push(...distanceDrawing(boxOf(first), candidateBox, relation));
+    if (anchor && preview && candidateBox) {
+      const boxA = anchor === first ? boxOf(anchor) : candidateBox;
+      const boxB = anchor === first ? candidateBox : boxOf(anchor);
+      const relation = relate(boxA, boxB);
+      shapes.push(...distanceDrawing(boxA, boxB, relation));
       label = `${describeRelation(relation)}  ·  ${label}`;
     }
 
     const pair = preview ? null : currentPair();
-    gap.element.hidden = mode !== "gap" || !b || preview;
+    gap.element.hidden = mode !== "gap" || !a || !b || preview;
     if (pair) renderPair(pair, shapes);
     else if (!gap.element.hidden) {
-      const names = { a: a ? nameOf(a) : "", b: b ? nameOf(b) : "" };
-      gap.update({ heading: missing, ...names, notes: "", check: null });
+      gap.update({
+        ...{ value: null, text: missing, caption: "", notes: "", check: null },
+        ...{ a: picked(a), b: picked(b) },
+      });
       const box = first ?? second;
       const focus = box ? boxOf(box) : { left: 0, top: 0, right: size.width, bottom: size.height };
       place(gap.element, focus, [focus]);
@@ -790,12 +832,12 @@ export function openRuler(onClose: () => void) {
 
     host.svg.replaceChildren(...shapes);
     placeBadge(badgeA, first && boxOf(first));
-    placeBadge(badgeB, second && !preview ? boxOf(second) : null);
+    placeBadge(badgeB, showsSecond ? boxOf(second) : null);
 
     tag.hidden = !label;
     setText(tag, label);
     const beside = drawing && shape ? shapeBox(shape) : candidateBox;
-    if (label && beside) place(tag, beside, [beside, ...(first ? [boxOf(first)] : [])]);
+    if (label && beside) place(tag, beside, [beside, ...(anchor ? [boxOf(anchor)] : [])]);
 
     legend.hidden = !removeOutlines;
     if (panel === "guides") guides.update(settings.guides, guidesShown, pageWidth);
@@ -807,6 +849,13 @@ export function openRuler(onClose: () => void) {
     renderBar(pair, candidate, !!missing);
   }
 
+  function picked(element: Element | null): Picked {
+    if (!element) return { name: "", size: "" };
+    const box = boxOf(element);
+    const size = lost(element) ? "" : `${formatNumber(width(box))} × ${formatNumber(height(box))}`;
+    return { name: nameOf(element), size };
+  }
+
   function renderPair(pair: Pair, shapes: SVGElement[]) {
     const { boxA, boxB, relation, metrics, chosen, check: result } = pair;
     shapes.push(
@@ -816,31 +865,34 @@ export function openRuler(onClose: () => void) {
     );
     const heading =
       view === "distance"
-        ? describeRelation(relation)
-        : chosen
-          ? describeAlignment(chosen)
-          : "Which edges should line up?";
+        ? distanceHeading(relation, metrics, chosen)
+        : {
+            value: null,
+            text: chosen ? describeAlignment(chosen) : "Which edges should line up?",
+            caption: "",
+          };
     const verdict = targetProblem
-      ? ({ kind: "wait", text: targetProblem } as const)
+      ? ({ kind: "wait", title: targetProblem, detail: "" } as const)
       : result.state === "choose"
-        ? ({ kind: "wait", text: chooseText() } as const)
+        ? ({ kind: "wait", title: chooseText(), detail: "" } as const)
         : result.state === "done" && target
           ? {
               kind: result.verdict.pass ? ("pass" as const) : ("fail" as const),
-              text: verdictText(result, target),
+              ...verdictWords(result, target),
             }
           : null;
     const kinds = { A: boxKind(pair.a), B: boxKind(pair.b) };
     const sameKind = kinds.A.name === kinds.B.name && !kinds.A.note;
     const notes = sameKind
-      ? `Measured between their border boxes.`
+      ? ""
       : Object.entries(kinds)
-          .map(([letter, kind]) => `${letter}: ${kind.name}. ${kind.note}`)
+          .filter(([, kind]) => kind.note)
+          .map(([letter, kind]) => `${letter}: ${kind.note}`)
           .join(" ");
     gap.update({
-      heading,
-      a: nameOf(pair.a),
-      b: nameOf(pair.b),
+      ...heading,
+      a: picked(pair.a),
+      b: picked(pair.b),
       notes,
       check: { metrics, chosen: chosen?.id ?? null, align: view === "align", verdict },
     });
@@ -870,7 +922,7 @@ export function openRuler(onClose: () => void) {
     details.update({
       size: `${formatNumber(width(box))} × ${formatPx(height(box))}`,
       name: nameOf(element),
-      note: kind.note || "Border box: includes padding and border.",
+      note: kind.note || "Includes padding and border.",
       facts: [
         ["X, Y on page", `${formatNumber(box.left + scrollX)}, ${formatNumber(box.top + scrollY)}`],
         ["display", style.display],
@@ -891,6 +943,7 @@ export function openRuler(onClose: () => void) {
       blocked: candidate ? blockedReason(candidate) : "",
       pinned: b ? 2 : a ? 1 : 0,
       lost: missing,
+      replacing: replaced?.letter ?? null,
       view,
       needsChoice: !!pair && pair.metrics.length > 1 && !pair.chosen,
       offeredTarget: target ? "" : gap.input.value.trim(),

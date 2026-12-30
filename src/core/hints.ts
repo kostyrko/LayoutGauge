@@ -12,6 +12,8 @@ export interface HintState {
   /** How many elements are pinned. */
   pinned: 0 | 1 | 2;
   lost: boolean;
+  /** The letter being picked again. */
+  replacing: "A" | "B" | null;
   view: "distance" | "align";
   needsChoice: boolean;
   offeredTarget: string;
@@ -28,6 +30,9 @@ export function hintFor(state: HintState): string {
     return state.tool === "box"
       ? "Drag to draw a box. Press D for a line."
       : "Drag to draw a line. Hold Shift to keep it straight.";
+  }
+  if (state.replacing) {
+    return `Click the new element ${state.replacing}, or press Esc to keep the old one.`;
   }
   if (state.lost) return "Click an element to replace the missing one, or press Esc.";
   if (state.mode === "element") {

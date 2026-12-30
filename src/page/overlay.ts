@@ -2,6 +2,7 @@
 import { type Alignment, alignmentPosition, isVertical } from "../core/align.ts";
 import {
   type Box,
+  between,
   gapLines,
   height,
   insetLines,
@@ -115,7 +116,7 @@ function lineLabel({ from, to }: Line, value: number) {
   );
 }
 
-/** Distance lines with their numbers. Null when the relation has nothing to draw. */
+/** Distance lines with their numbers. Empty when the relation has nothing to draw. */
 export function distanceDrawing(a: Box, b: Box, relation: Relation): SVGElement[] {
   if (relation.kind === "apart") {
     return (["x", "y"] as const).flatMap((axis) => {
@@ -132,6 +133,11 @@ export function distanceDrawing(a: Box, b: Box, relation: Relation): SVGElement[
       ...distanceLine(lines[side]),
       lineLabel(lines[side], relation.inset[side]),
     ]);
+  }
+  if (relation.kind === "touching") {
+    // Where they meet, so that "touching" can be seen and not only read.
+    const { left, top, right, bottom } = between(a, b);
+    return distanceLine({ from: { x: left, y: top }, to: { x: right, y: bottom } });
   }
   return [];
 }

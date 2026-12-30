@@ -5,6 +5,7 @@ import {
   check,
   describeAlignment,
   describeRelation,
+  distanceHeading,
   distanceMetrics,
   type MetricId,
   verdictText,
@@ -71,34 +72,38 @@ describe("judge", () => {
 });
 
 describe("check", () => {
-  it("shows the signed difference", () => {
+  it("says how far off a gap is, and in which direction", () => {
     expect(run(box(0, 0), box(99.5, 0), "gap-x", target(16, 1))).toBe(
-      "Fail: 19.5 px, expected 16±1, +3.5 px",
+      "Fail: 3.5 px too large. Measured 19.5 px, expected 16±1 px",
     );
     expect(run(box(0, 0), box(94, 0), "gap-x", target(16, 1))).toBe(
-      "Fail: 14 px, expected 16±1, -2 px",
+      "Fail: 2 px too small. Measured 14 px, expected 16±1 px",
     );
-    expect(run(box(0, 0), box(96, 0), "gap-x", target(16))).toBe("Pass: 16 px, expected 16");
+    expect(run(box(0, 0), box(96, 0), "gap-x", target(16))).toBe(
+      "Pass. Measured 16 px, expected 16 px",
+    );
   });
 
   it("R14 fails an overlap even against 0", () => {
     expect(run(box(0, 0), box(76, 0), null)).toBe(
-      "Fail: the elements overlap, so there is no gap. Expected 0",
+      "Fail: the elements overlap. There is no gap, expected 0 px",
     );
   });
 
   it("passes touching elements against 0", () => {
-    expect(run(box(0, 0), box(80, 0), "gap-x")).toBe("Pass: 0 px, expected 0");
+    expect(run(box(0, 0), box(80, 0), "gap-x")).toBe("Pass. Measured 0 px, expected 0 px");
   });
 
   it("P-1 waits for an axis when elements are diagonal", () => {
     expect(run(box(0, 0), box(100, 60), null, target(20))).toBe("choose");
-    expect(run(box(0, 0), box(100, 60), "gap-y", target(20))).toBe("Pass: 20 px, expected 20");
+    expect(run(box(0, 0), box(100, 60), "gap-y", target(20))).toBe(
+      "Pass. Measured 20 px, expected 20 px",
+    );
   });
 
   it("checks one inner distance", () => {
     expect(run(box(0, 0, 200, 100), box(16, 12), "inset-top", target(12))).toBe(
-      "Pass: 12 px, expected 12",
+      "Pass. Measured 12 px, expected 12 px",
     );
   });
 });
@@ -115,6 +120,23 @@ describe("words", () => {
     expect(describeRelation(relate(box(0, 0), b))).toBe(words);
   });
 
+  it.each([
+    [box(96, 0), "16", "px across", "Right edge of A to left edge of B"],
+    [box(96, 60), null, "Diagonal: two distances", "Choose the distance you want to check."],
+    [box(10, 5, 20, 20), null, "B is inside A", "Choose the distance you want to check."],
+    [
+      box(80, 0),
+      null,
+      "Touching, side by side",
+      "There is no gap between A and B. If you expected one, change A or B.",
+    ],
+  ])("puts the one number that matters first", (b, value, text, caption) => {
+    const relation = relate(box(0, 0), b);
+    const metrics = distanceMetrics(box(0, 0), b, relation);
+    const chosen = metrics.length === 1 ? (metrics[0] ?? null) : null;
+    expect(distanceHeading(relation, metrics, chosen)).toEqual({ value, text, caption });
+  });
+
   it("names the measured edges in the right order", () => {
     const path = (a: Box, b: Box) => distanceMetrics(a, b, relate(a, b))[0]?.path;
     expect(path(box(0, 0), box(96, 0))).toBe("horizontal, right edge of A to left edge of B");
@@ -124,6 +146,18 @@ describe("words", () => {
 });
 
 describe("alignment", () => {
+  it("says which way B is off", () => {
+    const words = (b: Box, chosen: MetricId) => {
+      const metrics = alignMetrics(box(0, 0), b);
+      const result = check(relate(box(0, 0), b), metrics, chosen, target(0));
+      return result.state === "done" ? verdictText(result, target(0)).split(".")[0] : result.state;
+    };
+    expect(words(box(100, 4), "align-top")).toBe("Fail: 4 px too low");
+    expect(words(box(100, -4), "align-top")).toBe("Fail: 4 px too high");
+    expect(words(box(6, 60), "align-left")).toBe("Fail: 6 px too far right");
+    expect(words(box(-6, 60), "align-left")).toBe("Fail: 6 px too far left");
+  });
+
   it("measures all six alignments", () => {
     const metrics = alignMetrics(box(0, 0, 100, 40), box(10, 60, 60, 20));
     expect(metrics.map(({ id, value }) => [id, value])).toEqual([
