@@ -186,10 +186,11 @@ test("F-54 every button works with Tab and Enter, and focus stays in the ruler",
   const focused = () =>
     ruler.page.evaluate(() => {
       const active = document.querySelector("layoutgauge-ruler")?.shadowRoot?.activeElement;
-      return active?.firstChild?.textContent ?? active?.localName;
+      const label = active?.querySelector(".label") ?? active?.firstChild;
+      return label?.textContent ?? active?.localName;
     });
   const seen: (string | null | undefined)[] = [];
-  for (let index = 0; index < 18; index++) {
+  for (let index = 0; index < 24; index++) {
     await ruler.press("Tab");
     seen.push(await focused());
   }

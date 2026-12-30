@@ -16,6 +16,8 @@ export interface Settings {
   /** Which card sections are open. */
   spacing: boolean;
   layout: boolean;
+  /** How much the magnifier enlarges. */
+  zoom: number;
   guides: Guides;
 }
 
@@ -23,6 +25,7 @@ export const defaults = (): Settings => ({
   lastTarget: "",
   spacing: false,
   layout: false,
+  zoom: 3,
   guides: { columns: { ...DEFAULT_COLUMNS }, baseline: { ...DEFAULT_BASELINE } },
 });
 
@@ -43,8 +46,8 @@ export async function loadSettings(): Promise<Settings> {
   };
 }
 
-export const saveGeneral = ({ lastTarget, spacing, layout }: Settings) =>
-  save({ [GENERAL]: { lastTarget, spacing, layout } });
+export const saveGeneral = ({ lastTarget, spacing, layout, zoom }: Settings) =>
+  save({ [GENERAL]: { lastTarget, spacing, layout, zoom } });
 
 export const saveGuides = ({ guides }: Settings) => save({ [siteKey()]: guides });
 

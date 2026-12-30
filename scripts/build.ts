@@ -4,7 +4,11 @@ import { resolve } from "node:path";
 import { build } from "vite";
 
 const root = resolve(import.meta.dirname, "..");
-const scripts = { background: "src/background.ts", ruler: "src/page/main.ts" };
+const scripts = {
+  background: "src/background.ts",
+  ruler: "src/page/main.ts",
+  welcome: "src/welcome.ts",
+};
 
 for (const [index, [name, entry]] of Object.entries(scripts).entries()) {
   await build({

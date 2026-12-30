@@ -10,5 +10,9 @@ The first working version.
 - Copy a result for a ticket or for an AI assistant.
 - See size, position, margins, padding, flex and grid details of an element.
 - Draw boxes and lines.
+- See every tool with its icon and name in the bar, point at one to learn what it does, and click it again to turn it off.
+- Check both directions at once with a crosshair across the whole window.
+- Enlarge the page around the pointer with a magnifier.
+- Read a short introduction when the ruler opens, until you choose not to see it again.
 - Show column guides, baseline guides and outlines by element type.
 - Works over modals, in device mode and inside open shadow roots.

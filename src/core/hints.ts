@@ -4,7 +4,7 @@ export const PDF_HINT = "Can't measure here: this is a PDF, not a web page.";
 export const FRAME_HINT = `Can't measure here: this is an embedded frame, and ${NAME} reads the main page only.`;
 
 export interface HintState {
-  mode: "gap" | "element" | "draw";
+  mode: "gap" | "element" | "draw" | "off";
   tool: "box" | "line";
   paused: boolean;
   /** Why the element under the pointer can't be measured. Empty when it can. */
@@ -19,16 +19,24 @@ export interface HintState {
   offeredTarget: string;
   checked: boolean;
   drawn: boolean;
+  crosshair: boolean;
+  magnifier: boolean;
 }
 
 /** One hint at a time: the next useful step. */
 export function hintFor(state: HintState): string {
   if (state.paused) return "Paused, so the page works normally. Press P to continue.";
+  if (state.mode === "off") {
+    if (state.magnifier)
+      return "Move the pointer to magnify the page. Press + or − to change how much.";
+    if (state.crosshair) return "Move the pointer to see what lines up across and down.";
+    return "Nothing is measuring, so the page works normally. Choose a tool to start.";
+  }
   if (state.blocked) return state.blocked;
   if (state.mode === "draw") {
     if (state.drawn) return "Press C to copy the size, or drag again. Arrow keys adjust the end.";
     return state.tool === "box"
-      ? "Drag to draw a box. Press D for a line."
+      ? "Drag to draw a box."
       : "Drag to draw a line. Hold Shift to keep it straight.";
   }
   if (state.replacing) {

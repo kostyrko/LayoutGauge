@@ -2,7 +2,8 @@
 export type ActionId =
   | "gap"
   | "element"
-  | "draw"
+  | "box"
+  | "line"
   | "parent"
   | "child"
   | "previous"
@@ -21,6 +22,10 @@ export type ActionId =
   | "baseline"
   | "guides"
   | "outline"
+  | "crosshair"
+  | "magnifier"
+  | "zoom-in"
+  | "zoom-out"
   | "pause"
   | "bar"
   | "help";
@@ -48,11 +53,12 @@ const held = (shown: string, text: string): KeyEntry => ({ key: "", action: null
 
 export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
   {
-    title: "Modes",
+    title: "Measure (press again to turn off)",
     keys: [
       entry("g", "gap", "Gap: the distance between two elements"),
       entry("e", "element", "Element: size, position and spacing of one element"),
-      entry("d", "draw", "Draw: a box, or press again for a line"),
+      entry("d", "box", "Box: drag to draw one and see its size"),
+      entry("i", "line", "Line: drag between any two points"),
     ],
   },
   {
@@ -77,6 +83,15 @@ export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
       entry("a", "align", "Switch between distance and alignment"),
       entry("c", "copy", "Copy the result for a ticket"),
       entry("Shift+c", "copy-ai", "Copy for AI, with selectors", "Shift C"),
+    ],
+  },
+  {
+    title: "Look closer",
+    keys: [
+      entry("x", "crosshair", "Crosshair: lines across and down the whole window"),
+      entry("z", "magnifier", "Magnifier: enlarge the page around the pointer"),
+      entry("+", "zoom-in", "Magnify more"),
+      entry("-", "zoom-out", "Magnify less", "−"),
     ],
   },
   {
@@ -107,6 +122,8 @@ export const shownKey = (action: ActionId) =>
 
 export function actionFor(event: KeyboardEvent): ActionId | null {
   if (event.key === "?") return "help";
+  if (event.key === "+" || event.key === "=") return "zoom-in";
+  if (event.key === "-") return "zoom-out";
   let key = event.key;
   if (key.length === 1) {
     // On a Cyrillic or Greek layout, use the letter printed at that position.

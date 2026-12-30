@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Welcome to LayoutGauge</title>
+    <link rel="stylesheet" href="welcome.css" />
+    <script src="welcome.js" defer></script>
+  </head>
+  <body>
+    <h1>The ruler is open at the bottom of the page</h1>
+    <svg viewBox="0 0 312 124" role="img" aria-label="A web page with the toolbar at the bottom">
+      <rect class="page" x=".5" y=".5" width="311" height="123" rx="8" />
+      <path class="edge" d="M.5 16h311" />
+      <path class="dots" d="M10 8.5h.01M18 8.5h.01M26 8.5h.01" />
+      <rect class="block" x="62" y="32" width="64" height="36" rx="4" />
+      <rect class="block" x="186" y="32" width="64" height="36" rx="4" />
+      <path class="gap" d="M129 50h54M129 45v10M183 45v10" />
+      <text x="156" y="43">60 px</text>
+      <rect class="bar" x="62" y="92" width="188" height="22" rx="7" />
+      <rect class="on" x="67" y="96" width="24" height="14" rx="4" />
+      <path class="tools" d="M101 103h10M121 103h10M141 103h10M166 103h10M186 103h10M206 103h10M226 103h10" />
+    </svg>
+    <ol>
+      <li><strong>Click two elements</strong> to see the space between them.</li>
+      <li><strong>Type what you expect</strong>, such as <kbd>16±1</kbd>, and press <kbd>Enter</kbd>.</li>
+      <li><strong>Read pass or fail</strong>, then copy the result.</li>
+    </ol>
+    <p>
+      Point at any tool in the bar to see what it does. Click it to turn it on, and click it again
+      to turn it off. To close the ruler, click the LayoutGauge icon again.
+    </p>
+    <div class="actions">
+      <button type="button" id="start" class="main">Start measuring</button>
+      <button type="button" id="hide">Don't show this again</button>
+    </div>
+    <div class="links">
+      <button type="button" id="help">All tools and keys</button>
+      <button type="button" id="guide">Guide with pictures</button>
+    </div>
+  </body>
+</html>

@@ -7,6 +7,7 @@ import {
   height,
   insetLines,
   type Line,
+  type Point,
   type Relation,
   width,
 } from "../core/geometry.ts";
@@ -46,7 +47,7 @@ export function createHost(): Host {
   sheet.replaceSync(css);
   shadow.adoptedStyleSheets = [sheet];
   const shield = h("div", { class: "shield" });
-  const svg = s("svg", { "aria-hidden": "true" });
+  const svg = s("svg", { class: "drawing", "aria-hidden": "true" });
   const root = h("div", { class: "root" }, shield, svg);
   shadow.append(root);
   let covered = false;
@@ -75,6 +76,41 @@ export function createHost(): Host {
       if (zoom && zoom !== 1) root.style.zoom = String(1 / zoom);
     },
   };
+}
+
+/** Lines through the pointer, with its position on the page at the window's edges. */
+export function crosshairDrawing(
+  point: Point,
+  position: Point,
+  viewport: { width: number; height: number },
+) {
+  // The middle of a pixel, so that the line is one sharp pixel wide.
+  const x = Math.floor(point.x) + 0.5;
+  const y = Math.floor(point.y) + 0.5;
+  const lines: Line[] = [
+    { from: { x: 0, y }, to: { x: viewport.width, y } },
+    { from: { x, y: 0 }, to: { x, y: viewport.height } },
+  ];
+  const nearRight = x > viewport.width - 70;
+  return [
+    ...lines.map((line) => stroke(line, "halo thin")),
+    ...lines.map((line) => stroke(line, "crosshair")),
+    s(
+      "text",
+      {
+        class: "coord",
+        x: at(x + (nearRight ? -6 : 6)),
+        y: "14",
+        "text-anchor": nearRight ? "end" : "start",
+      },
+      `x ${formatNumber(position.x)}`,
+    ),
+    s(
+      "text",
+      { class: "coord", x: "6", y: at(y < 40 ? y + 16 : y - 6) },
+      `y ${formatNumber(position.y)}`,
+    ),
+  ];
 }
 
 const at = (value: number) => String(Math.round(value * 100) / 100);

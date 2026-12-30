@@ -47,6 +47,8 @@ it("gives a next step from the first click to the result", () => {
     offeredTarget: "",
     checked: false,
     drawn: false,
+    crosshair: false,
+    magnifier: false,
   } as const;
   expect(hintFor(base)).toBe("Click the first element.");
   expect(hintFor({ ...base, pinned: 1 })).toContain("Click the second element.");
@@ -55,4 +57,5 @@ it("gives a next step from the first click to the result", () => {
   expect(hintFor({ ...base, pinned: 2, offeredTarget: "16±1" })).toContain("check against 16±1");
   expect(hintFor({ ...base, pinned: 2, needsChoice: true })).toContain("Choose which distance");
   expect(hintFor({ ...base, pinned: 2, checked: true })).toContain("Press C to copy");
+  expect(hintFor({ ...base, mode: "off" })).toContain("the page works normally");
 });
