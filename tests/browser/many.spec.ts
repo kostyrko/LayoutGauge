@@ -137,7 +137,8 @@ test("a screenshot and the magnifier can be used together", async ({ ruler }) =>
   await ruler.pick("#gap-a", "#gap-b");
   const download = ruler.page.waitForEvent("download");
   await ruler.press("Shift+S");
-  await download;
+  // Chrome can hang on closing while a file is still being saved.
+  await (await download).path();
   await expect(ruler.tool("Magnifier")).toHaveAttribute("aria-pressed", "true");
 });
 
