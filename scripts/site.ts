@@ -41,6 +41,8 @@ function pageLink(href: string) {
   if (/^https?:/.test(href)) return href;
   const [, name = "", hash = ""] = /([^/]*?)(?:\.md)?(#.*)?$/.exec(href) ?? [];
   if (href.endsWith("guide/README.md")) return "guide.html";
+  // For developers, who are in the repository anyway.
+  if (name === "agents-and-ci") return `${repo}/blob/HEAD/docs/agents-and-ci.md${hash}`;
   if (GUIDE.includes(name)) return `guide.html${hash || `#${name}`}`;
   return `${name.toLowerCase()}.html${hash}`;
 }
@@ -164,11 +166,6 @@ const pages = {
     title: "How we measure - LayoutGauge",
     description: "What LayoutGauge measures, how it rounds, and its known limits.",
     content: await plainPage("docs/how-we-measure.md"),
-  },
-  "agents-and-ci": {
-    title: "Agents and CI - LayoutGauge",
-    description: "Repeat a check from the command line, in CI, or through an AI assistant.",
-    content: await plainPage("docs/agents-and-ci.md"),
   },
   privacy: {
     title: "Privacy - LayoutGauge",
