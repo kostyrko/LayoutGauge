@@ -10,7 +10,7 @@ You point at a gap and set the target once. After that, you, an AI assistant or 
 
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. It is still early: you download the extension from GitHub, because it is not in the Chrome Web Store yet, and the extra part is not on npm yet.
+LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. You download the extension from GitHub, because it is not in the Chrome Web Store yet. The extra part is not on npm yet.
 
 - [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
@@ -87,7 +87,7 @@ The extension has no runtime libraries. The command uses `playwright-core` to dr
 ### Release
 
 1. Set the new version in `package.json`, `package-lock.json` and `public/manifest.json`, and describe it in the [changelog](CHANGELOG.md) under `## <version> (<date>)`.
-2. Merge it into the default branch. The [release workflow](.github/workflows/release.yml) runs the tests, then publishes a GitHub release with the changelog text and the ZIP. It does nothing when the version already has a release.
+2. Merge it into the default branch. The [release workflow](.github/workflows/release.yml) runs the tests, then publishes a GitHub release with the changelog text and the ZIP. It does nothing when the version already has a release, and stops when the changelog has no date for it.
 
 ### Permissions
 

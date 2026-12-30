@@ -7,8 +7,10 @@ const read = (path: string) => readFile(resolve(root, path), "utf8");
 
 const { version } = JSON.parse(await read("package.json")) as { version: string };
 const sections = (await read("CHANGELOG.md")).split(/^## /m);
-const section = sections.find((text) => text.startsWith(`${version} (`));
-if (!section) throw new Error(`CHANGELOG.md has no part for version ${version}`);
+const section = sections.find(
+  (text) => /^\S+ \(\d{4}-\d{2}-\d{2}\)/.test(text) && text.startsWith(`${version} `),
+);
+if (!section) throw new Error(`CHANGELOG.md has no part with a date for version ${version}`);
 
 console.log(`${section.slice(section.indexOf("\n")).trim()}
 

@@ -50,7 +50,7 @@ export class Ruler {
     const target = targetInfos.find((item) => item.url === this.page.url());
     if (!target) throw new Error("Missing tab");
     const { extensions } = await cdp.send("Extensions.getExtensions");
-    const extension = extensions.find((item) => item.name === "LayoutGauge");
+    const extension = extensions.find((item) => item.name.startsWith("LayoutGauge"));
     if (!extension) throw new Error("Missing extension");
     await cdp.send("Extensions.triggerAction", { id: extension.id, targetId: target.targetId });
     await cdp.detach();
