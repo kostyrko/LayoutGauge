@@ -2,7 +2,8 @@
   <h1>Is that gap really 16 px?</h1>
   <p class="lead">
     Click two elements on any web page and type <code>16±1</code>. LayoutGauge tells you whether the
-    spacing passes, and by how much it misses.
+    spacing passes, and by how much it misses. Your AI or your tests can check it again any time, by
+    the same rules.
   </p>
   <p class="actions">
     <button type="button" class="button" data-start-ruler>Try the ruler on this page</button>
@@ -54,6 +55,29 @@
   </div>
 </section>
 
+<section aria-labelledby="why-title">
+  <h2 id="why-title">You set the rule once. Anyone can check it again.</h2>
+  <div class="people">
+    <div>
+      <h3>Exact</h3>
+      <p>Real numbers from the browser, not guesses from a screenshot.</p>
+    </div>
+    <div>
+      <h3>Consistent</h3>
+      <p>
+        The same rules and a clear result every time, whether you click, an assistant asks or a test
+        runs.
+      </p>
+    </div>
+    <div>
+      <h3>Ready to use</h3>
+      <p>
+        No measuring script to write for each check. In Chrome you just click, and no AI is needed.
+      </p>
+    </div>
+  </div>
+</section>
+
 <section aria-labelledby="steps-title">
   <h2 id="steps-title">From “looks off” to a clear ticket</h2>
   <ol class="steps">
@@ -88,6 +112,33 @@
       {{recording:copy-a-result}}
     </li>
   </ol>
+</section>
+
+<section aria-labelledby="ai-title">
+  <h2 id="ai-title">Your AI can miss a few pixels. Give it a ruler.</h2>
+  <div class="compare">
+    <div>
+      <h3>Without a measuring tool</h3>
+      <ul>
+        <li>An AI often checks a layout from a screenshot, where a few pixels are easy to miss.</li>
+        <li>To be exact, it has to write a measuring script, often again for the next check.</li>
+        <li>Those scripts can differ, so the same gap can be judged in different ways.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>With LayoutGauge</h3>
+      <ul>
+        <li>It asks one ready tool, through an MCP server, which is how assistants call tools.</li>
+        <li>It gets the exact gap from the browser, by the same rules every time.</li>
+      </ul>
+      <p>Its answer for Back and Invite at the top of this page:</p>
+      <pre>Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too large</pre>
+    </div>
+  </div>
+  <p>
+    This part is optional. It isn’t on npm yet, so until the release you build it yourself.
+    <a href="install.html#2-connect-an-ai-assistant-optional">Connect your assistant</a>
+  </p>
 </section>
 
 <section aria-labelledby="people-title">
@@ -129,6 +180,8 @@
       part of a flex or grid layout, you see those settings too.
     </p>
     <ul>
+      <li><a href="guide.html#every-gap-in-a-row">Every gap in a row, list or grid</a></li>
+      <li><a href="guide.html#spacing-that-is-off-your-scale">Spacing that’s off your scale, on the whole page</a></li>
       <li><a href="guide.html#margins-and-padding">Margins, padding, flex and grid</a></li>
       <li><a href="guide.html#check-alignment">Alignment of edges and centres</a></li>
       <li><a href="guide.html#column-and-baseline-guides">Column and baseline guides</a></li>
@@ -161,7 +214,7 @@
     <h2>Planned for the public release</h2>
     <ul>
       <li>Install from the Chrome Web Store with one click.</li>
-      <li>Scan a whole page for spacing that doesn’t fit your scale.</li>
+      <li>Connect an AI assistant with one line from npm, without building anything.</li>
     </ul>
   </div>
 </section>

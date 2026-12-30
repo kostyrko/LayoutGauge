@@ -1,6 +1,6 @@
 # Agents and CI
 
-The extension works without anything on this page. Use this to repeat a check from the command line, in CI, or through an AI assistant.
+The extension works without anything on this page. Use this to repeat a check from the command line, in CI, or through an AI assistant. You get exact numbers from the browser and the same rules every time, with no measuring script to write.
 
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
 
@@ -92,6 +92,8 @@ This goes from an empty folder to a failing check, and then a passing one.
    ```
 
 ## The file
+
+You don't have to write it by hand. Check a gap in the extension and press `Shift+K` to copy it as an entry.
 
 `run` reads `layoutgauge.json` in the current folder, or the file you name: `layoutgauge run checks/cart.json --url …`. A file with a mistake is refused, with the line that is wrong.
 

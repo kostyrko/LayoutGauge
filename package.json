@@ -1,7 +1,7 @@
 {
   "name": "layoutgauge",
   "version": "0.1.0",
-  "description": "Measure spacing on any web page and check it against a target.",
+  "description": "Check spacing on web pages from the command line, CI or an AI assistant: exact numbers from the browser, the same rules every time, and no measuring script to write.",
   "license": "MIT",
   "private": true,
   "type": "module",

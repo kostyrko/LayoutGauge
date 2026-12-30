@@ -149,7 +149,8 @@ async function installPage() {
 const pages = {
   index: {
     title: "LayoutGauge: check spacing on any web page",
-    description: "Click two elements, type 16±1, and see whether the spacing passes.",
+    description:
+      "Click two elements, type 16±1, and see whether the spacing passes. You, an AI assistant or a test can check it again with the same rules.",
     content: await homePage(),
   },
   guide: {

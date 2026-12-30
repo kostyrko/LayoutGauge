@@ -38,7 +38,13 @@ That's all you need to measure, check and copy results. The extension runs only 
 
 ## 2. Connect an AI assistant (optional)
 
-This lets an assistant measure pages itself, instead of guessing from a screenshot. It opens its own Chrome window in the background, so it can't see your tabs.
+Your assistant can then check spacing itself:
+
+- **Exact:** real numbers from the browser, not guesses from a screenshot.
+- **Consistent:** the same rules as in the extension, and a clear result every time.
+- **Ready to use:** no measuring script to write for each check.
+
+It opens its own Chrome window in the background, so it can't see your tabs.
 
 {{#released}}
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
