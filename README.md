@@ -9,6 +9,7 @@ LayoutGauge is a Chrome extension for testers, designers and developers. It is i
 - [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
 - [How we measure](docs/how-we-measure.md): read this when a number surprises you
+- [Agents and CI](docs/agents-and-ci.md): repeat checks from the command line, or let an AI assistant measure
 - [Privacy](PRIVACY.md): nothing leaves your computer
 - [Changelog](CHANGELOG.md)
 
@@ -33,7 +34,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 
 | Command                | What it does                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run build`        | Builds the extension into `dist`                                                         |
+| `npm run build`        | Builds the extension into `dist`, and the command and agent server into `dist-cli`       |
 | `npm test`             | Runs every check below                                                                   |
 | `npm run check`        | Checks types, formatting and lint rules                                                  |
 | `npm run test:unit`    | Tests the calculations                                                                   |
@@ -49,12 +50,13 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `src/core/`           | Distances, targets, verdicts and report text. It never touches the page, so it can be reused outside the browser. |
 | `src/page/session.ts` | Holds the state, and connects input, measuring and drawing                                                        |
 | `src/page/`           | Finding elements, reading styles, drawing, cards and settings                                                     |
+| `src/cli/`            | The command and the agent server. They open Chrome and use the same measuring code as the extension.              |
 | `src/background.ts`   | Injects the ruler when you click the icon                                                                         |
 | `tests/control-page/` | A page whose correct numbers are [worked out by hand](tests/control-page/expected.md)                             |
 | `site/`               | The website. `scripts/site.ts` adds the pages from `docs/`, so the guide has one source.                          |
 | `docs/decisions/`     | Why things are built this way                                                                                     |
 
-There are no runtime libraries.
+The extension has no runtime libraries. The command uses `playwright-core` to drive Chrome, and the agent server uses the official MCP library.
 
 ### Permissions
 

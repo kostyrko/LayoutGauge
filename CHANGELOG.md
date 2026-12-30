@@ -1,5 +1,11 @@
 # Changelog
 
+## Next version (not released)
+
+- Save checks in a `layoutgauge.json` file and run them with one command, by hand or in CI.
+- Let AI assistants measure, check and run saved checks through an MCP server.
+- Check pages behind a login with a saved sign-in.
+
 ## 0.1.0 (not released)
 
 The first working version.
