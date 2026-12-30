@@ -17,7 +17,8 @@
   --edge: clamp(20px, 5vw, 72px);
   --block-gap: 64px;
 }
-* {
+*,
+::after {
   box-sizing: border-box;
 }
 html {
@@ -207,7 +208,8 @@ main > .hero {
 /* The logo as a layout: block A, a distance and block B. */
 main > .blocks {
   display: grid;
-  grid-template-columns: 1fr var(--block-gap) 1fr;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--block-gap);
   margin-top: 64px;
 }
 .block {
@@ -215,6 +217,7 @@ main > .blocks {
   border-radius: 20px;
 }
 .block-a {
+  position: relative;
   display: grid;
   place-items: center;
   background: var(--a);
@@ -241,23 +244,28 @@ main > .blocks {
   width: fit-content;
   cursor: pointer;
 }
-.dimension {
+/* The distance line is part of block A, not an element of its own. A click on it selects
+   block A, so the ruler gives the distance that the label shows. */
+.block-a::after {
+  content: attr(data-gap);
+  position: absolute;
+  top: 0;
+  left: 100%;
   display: grid;
   place-items: center;
-  background:
-    linear-gradient(var(--distance), var(--distance)) left / 2px 28px no-repeat,
-    linear-gradient(var(--distance), var(--distance)) right / 2px 28px no-repeat,
-    linear-gradient(var(--distance), var(--distance)) center / 100% 2px no-repeat;
-}
-.dimension span {
-  padding: 0 4px;
+  width: var(--block-gap);
+  height: 100%;
+  /* Below the line, because the ruler writes its own number above it. */
+  padding-top: 44px;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--distance);
   white-space: nowrap;
-  background: #fff;
-  transform: translateY(-20px);
+  background:
+    linear-gradient(var(--distance), var(--distance)) left / 2px 28px no-repeat,
+    linear-gradient(var(--distance), var(--distance)) right / 2px 28px no-repeat,
+    linear-gradient(var(--distance), var(--distance)) center / 100% 2px no-repeat;
 }
 
 /* The example. Its mistakes are on purpose, and tests/browser/site.spec.ts checks them. */
@@ -436,17 +444,18 @@ td {
   }
   main > .blocks {
     grid-template-columns: 1fr;
-    grid-template-rows: auto var(--block-gap) auto;
     margin-top: 48px;
   }
-  .dimension {
+  .block-a::after {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--block-gap);
+    padding: 0 76px 0 0;
     background:
       linear-gradient(var(--distance), var(--distance)) top / 28px 2px no-repeat,
       linear-gradient(var(--distance), var(--distance)) bottom / 28px 2px no-repeat,
       linear-gradient(var(--distance), var(--distance)) center / 2px 100% no-repeat;
-  }
-  .dimension span {
-    transform: translateX(38px);
   }
   .steps li,
   .people,

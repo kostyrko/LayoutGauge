@@ -89,7 +89,27 @@ for (const width of [360, 768, 1280]) {
   });
 }
 
-test("shows the true distance between the two blocks", async ({ page }) => {
-  await open(page, "index.html");
-  await expect(page.locator("[data-block-gap]")).toHaveText("64 px");
-});
+for (const [name, viewport] of [
+  ["side by side", { width: 1280, height: 800 }],
+  ["stacked", { width: 390, height: 1300 }],
+] as const) {
+  test(`gives the labelled distance after a click on the line, ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, "index.html");
+    await expect(page.getByTestId("block-a")).toHaveAttribute("data-gap", "64 px");
+    await page.getByRole("button", { name: "Start the ruler" }).click();
+    await expect(page.locator("layoutgauge-ruler")).toHaveCount(1);
+
+    const a = await page.getByTestId("block-a").boundingBox();
+    const b = await page.getByTestId("block-b").boundingBox();
+    if (!a || !b) throw new Error("Missing blocks");
+    if (name === "stacked") await page.mouse.click(a.x + a.width / 2, a.y + a.height + 32);
+    else await page.mouse.click(a.x + a.width + 32, a.y + a.height / 2);
+    await page.mouse.click(b.x + 10, b.y + 40);
+    await page.keyboard.type("65");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("layoutgauge-ruler .verdict:visible")).toHaveText(
+      "Fail: 64 px, expected 65, -1 px",
+    );
+  });
+}

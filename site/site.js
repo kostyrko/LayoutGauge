@@ -31,14 +31,13 @@ for (const button of document.querySelectorAll("[data-start-ruler]")) {
 }
 
 // The label between the two blocks shows their real distance.
-const label = document.querySelector("[data-block-gap]");
-if (label) {
-  const [a, b] = document.querySelectorAll(".block");
+const [a, b] = document.querySelectorAll(".block");
+if (a && b) {
   const update = () => {
     const first = a.getBoundingClientRect();
     const second = b.getBoundingClientRect();
     const gap = Math.max(second.left - first.right, second.top - first.bottom);
-    label.textContent = `${Math.round(gap * 100) / 100} px`;
+    a.dataset.gap = `${Math.round(gap * 100) / 100} px`;
   };
   new ResizeObserver(update).observe(a);
   update();
