@@ -1,5 +1,6 @@
 // The bottom bar and the windows that open on request.
 import { describeColumns } from "../core/guides.ts";
+import { NAME } from "../core/name.ts";
 import { button } from "./cards.ts";
 import { h, setText } from "./dom.ts";
 import { KEY_GROUPS } from "./keys.ts";
@@ -27,14 +28,14 @@ export function bottomBar() {
   const pause = button("pause", "Pause");
   const element = h(
     "div",
-    { class: "bar", role: "toolbar", "aria-label": "LayoutProof" },
+    { class: "bar", role: "toolbar", "aria-label": NAME },
     ...Object.values(modes),
     hint,
     guides,
     outline,
     pause,
     button("help", "?", { "aria-label": "Help" }),
-    h("button", { type: "button", "data-do": "close", "aria-label": "Close LayoutProof" }, "×"),
+    h("button", { type: "button", "data-do": "close", "aria-label": `Close ${NAME}` }, "×"),
   );
   return {
     element,
@@ -63,7 +64,7 @@ export const helpPanel = () =>
       class: "panel help",
       role: "dialog",
       "aria-modal": "true",
-      "aria-label": "LayoutProof help",
+      "aria-label": `${NAME} help`,
       tabindex: "-1",
     },
     h("h2", {}, "Measure and check spacing"),

@@ -278,9 +278,11 @@ h3 {
   max-width: calc(100vw - 16px);
   padding: 6px 8px;
 }
+/* On its own line, so the buttons stay put while the hint changes. */
 .hint {
-  max-width: 420px;
-  padding: 0 6px;
+  order: -1;
+  flex-basis: 100%;
+  text-align: center;
 }
 .panel {
   left: 50%;
@@ -290,6 +292,9 @@ h3 {
   max-height: calc(100vh - 16px);
   overflow: auto;
   padding: 14px 16px;
+}
+.panel:focus {
+  outline: none;
 }
 .panel h2 {
   margin: 0 0 6px;

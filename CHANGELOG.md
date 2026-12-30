@@ -1,5 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not released)
 
-- Started the project.
+The first working version.
+
+- Measure the gap between two elements, including inner distances, touching and overlapping elements.
+- Check a gap or an alignment against a target such as `16±1`.
+- Copy a result for a ticket or for an AI assistant.
+- See size, position, margins, padding, flex and grid details of an element.
+- Draw boxes and lines.
+- Show column guides, baseline guides and outlines by element type.
+- Works over modals, in device mode and inside open shadow roots.

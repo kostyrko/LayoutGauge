@@ -58,7 +58,7 @@ test("F-42 shows flex and grid details only where they apply", async ({ ruler })
 
   await ruler.pick("#flex-1");
   await expect(ruler.card).toContainText("Placed by div#flex");
-  await expect(ruler.card).toContainText("flex0 1 60px");
+  await expect(ruler.card).toContainText("This item: flex0 1 60px");
 
   await ruler.pick("#grid-1");
   await expect(ruler.card).toContainText("Placed by div#grid");

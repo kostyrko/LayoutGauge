@@ -174,3 +174,30 @@ test("F-55 explains pages that Chrome blocks", async ({ ruler, context }) => {
     )
     .toBe(true);
 });
+
+test("F-54 every button works with Tab and Enter, and focus stays in the ruler", async ({
+  ruler,
+}) => {
+  await ruler.page.locator("#secret").focus();
+  await ruler.open();
+  await ruler.pick("#gap-a", "#gap-b");
+  await expect(ruler.card).toBeVisible();
+  const focused = () =>
+    ruler.page.evaluate(
+      () => document.querySelector("layoutproof-ruler")?.shadowRoot?.activeElement?.textContent,
+    );
+  const seen: (string | null | undefined)[] = [];
+  for (let index = 0; index < 14; index++) {
+    await ruler.press("Tab");
+    seen.push(await focused());
+  }
+  for (const name of ["Check", "Copy result", "Copy for AI", "Alignment", "Guides", "Pause"]) {
+    expect(seen).toContain(name);
+  }
+  expect(seen).not.toContain(undefined);
+  while ((await focused()) !== "Copy result") await ruler.press("Tab");
+  await ruler.press("Enter");
+  await expect(ruler.hint).toHaveText("Copied");
+  await ruler.press("Escape");
+  await expect(ruler.page.locator("#secret")).toBeFocused();
+});

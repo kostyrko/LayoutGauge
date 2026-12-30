@@ -1,8 +1,14 @@
+import { NAME } from "./name.ts";
+
+export const PDF_HINT = "Can't measure here: this is a PDF, not a web page.";
+export const FRAME_HINT = `Can't measure here: this is an embedded frame, and ${NAME} reads the main page only.`;
+
 export interface HintState {
   mode: "gap" | "element" | "draw";
   tool: "box" | "line";
   paused: boolean;
-  overFrame: boolean;
+  /** Why the element under the pointer can't be measured. Empty when it can. */
+  blocked: string;
   /** How many elements are pinned. */
   pinned: 0 | 1 | 2;
   lost: boolean;
@@ -16,9 +22,7 @@ export interface HintState {
 /** One hint at a time: the next useful step. */
 export function hintFor(state: HintState): string {
   if (state.paused) return "Paused, so the page works normally. Press P to continue.";
-  if (state.overFrame) {
-    return "Can't measure here: this is an embedded frame, and LayoutProof reads the main page only.";
-  }
+  if (state.blocked) return state.blocked;
   if (state.mode === "draw") {
     if (state.drawn) return "Press C to copy the size, or drag again. Arrow keys adjust the end.";
     return state.tool === "box"

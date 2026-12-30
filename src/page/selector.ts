@@ -1,4 +1,6 @@
-const TEST_ATTRIBUTES = ["data-testid", "data-test-id", "data-test", "data-cy", "data-qa"];
+import type { ElementInfo } from "../core/report.ts";
+import { boxKind, nameOf, testIdOf } from "./elements.ts";
+
 /** Steps from a shadow host into its open shadow root. */
 export const SHADOW_STEP = " >>> ";
 
@@ -11,10 +13,8 @@ const quote = (value: string) =>
 const looksGenerated = (id: string) => /\d{4,}|[:«»]|^(radix|headlessui|react|mui)-/i.test(id);
 
 function ownName(element: Element): string | null {
-  for (const attribute of TEST_ATTRIBUTES) {
-    const value = element.getAttribute(attribute);
-    if (value) return `[${attribute}="${quote(value)}"]`;
-  }
+  const testId = testIdOf(element);
+  if (testId) return `[${testId.attribute}="${quote(testId.value)}"]`;
   return element.id && !looksGenerated(element.id) ? `#${CSS.escape(element.id)}` : null;
 }
 
@@ -68,4 +68,15 @@ export function findAll(selector: string): Element[] {
     roots = found.flatMap((element) => element.shadowRoot ?? []);
   }
   return found;
+}
+
+/** What a report says about an element. */
+export function infoOf(element: Element): ElementInfo {
+  const selector = selectorFor(element);
+  return {
+    name: nameOf(element),
+    box: boxKind(element).name,
+    selector,
+    matches: findAll(selector).length,
+  };
 }

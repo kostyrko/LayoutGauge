@@ -53,15 +53,15 @@ export function readLayout(element: Element): LayoutFacts {
   let item: LayoutFacts["item"] = null;
   if (owner && ownerStyle && ownerFacts) {
     const own: Fact[] = isFlex(ownerStyle.display)
-      ? [["flex", `${style.flexGrow} ${style.flexShrink} ${style.flexBasis}`]]
+      ? [["This item: flex", `${style.flexGrow} ${style.flexShrink} ${style.flexBasis}`]]
       : [
-          ["grid-column", `${style.gridColumnStart} / ${style.gridColumnEnd}`],
-          ["grid-row", `${style.gridRowStart} / ${style.gridRowEnd}`],
-          ["justify-self", style.justifySelf],
+          ["This item: grid-column", `${style.gridColumnStart} / ${style.gridColumnEnd}`],
+          ["This item: grid-row", `${style.gridRowStart} / ${style.gridRowEnd}`],
+          ["This item: justify-self", style.justifySelf],
         ];
     item = {
       parent: nameOf(owner),
-      facts: [...own, ["align-self", style.alignSelf], ...ownerFacts],
+      facts: [...own, ["This item: align-self", style.alignSelf], ...ownerFacts],
     };
   }
   return { container: containerFacts(style), item };

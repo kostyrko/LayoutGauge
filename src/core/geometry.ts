@@ -125,3 +125,10 @@ export function insetLines(outer: Box, inner: Box): Record<Side, Line> {
     bottom: { from: { x, y: inner.bottom }, to: { x, y: outer.bottom } },
   };
 }
+
+/** The middle of the space between two boxes, where the eye already is. */
+export function between(first: Box, second: Box): Box {
+  const x = [first.left, first.right, second.left, second.right].sort((p, q) => p - q);
+  const y = [first.top, first.bottom, second.top, second.bottom].sort((p, q) => p - q);
+  return { left: x[1] ?? 0, right: x[2] ?? 0, top: y[1] ?? 0, bottom: y[2] ?? 0 };
+}

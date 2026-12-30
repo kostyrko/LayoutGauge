@@ -1,4 +1,66 @@
 # LayoutProof
 
-A Chrome extension that measures spacing on any web page and says whether it
-matches what you expected. Work in progress.
+Click two elements on any web page, type `16±1`, and see whether the spacing passes. Then copy the result into a ticket or give it to an AI assistant.
+
+![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
+
+LayoutProof is a Chrome extension for testers, designers and developers. It is in development and not in the Chrome Web Store yet.
+
+- [User guide](docs/guide/README.md)
+- [How we measure](docs/how-we-measure.md): read this when a number surprises you
+- [Privacy](PRIVACY.md): nothing leaves your computer
+- [Changelog](CHANGELOG.md)
+
+## Install
+
+You need [Node.js](https://nodejs.org) 26 or newer and Chrome 127 or newer.
+
+```bash
+git clone https://github.com/kostyrko/LayoutProof.git
+cd LayoutProof
+npm install
+npm run build
+```
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Choose **Load unpacked** and select the `dist` folder.
+3. Pin LayoutProof, open a website and click the icon.
+
+After you change the code, run `npm run build` again and press the reload arrow on `chrome://extensions`.
+
+## Develop
+
+| Command                | What it does                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run build`        | Builds the extension into `dist`                                                         |
+| `npm test`             | Runs every check below                                                                   |
+| `npm run check`        | Checks types, formatting and lint rules                                                  |
+| `npm run test:unit`    | Tests the calculations                                                                   |
+| `npm run test:browser` | Tests the built extension in Chromium. Run `npx playwright install chromium` once first. |
+| `npm run format`       | Fixes formatting                                                                         |
+| `npm run guide`        | Records the guide's pictures again. Needs [ImageMagick](https://imagemagick.org).        |
+
+### Structure
+
+| Part                  | What it does                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/core/`           | Distances, targets, verdicts and report text. It never touches the page, so it can be reused outside the browser. |
+| `src/page/session.ts` | Holds the state, and connects input, measuring and drawing                                                        |
+| `src/page/`           | Finding elements, reading styles, drawing, cards and settings                                                     |
+| `src/background.ts`   | Injects the ruler when you click the icon                                                                         |
+| `tests/control-page/` | A page whose correct numbers are [worked out by hand](tests/control-page/expected.md)                             |
+| `docs/decisions/`     | Why things are built this way                                                                                     |
+
+There are no runtime libraries.
+
+### Permissions
+
+| Permission  | Why                                                         |
+| ----------- | ----------------------------------------------------------- |
+| `activeTab` | Reads the current page, only after you open the ruler there |
+| `scripting` | Adds the ruler to that page                                 |
+| `storage`   | Remembers your last target, open sections and guides        |
+
+## Licence
+
+[MIT](LICENSE)

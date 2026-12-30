@@ -1,14 +1,6 @@
-import {
-  type Box,
-  boxFromPoints,
-  height,
-  lockToAxis,
-  type Point,
-  relate,
-  width,
-} from "../core/geometry.ts";
+import { type Box, between, height, type Point, relate, width } from "../core/geometry.ts";
 import { columns, firstBaseline } from "../core/guides.ts";
-import { hintFor } from "../core/hints.ts";
+import { FRAME_HINT, hintFor, PDF_HINT } from "../core/hints.ts";
 import {
   alignMetrics,
   type Check,
@@ -20,8 +12,9 @@ import {
   type MetricId,
   verdictText,
 } from "../core/metrics.ts";
+import { NAME } from "../core/name.ts";
 import { placeLabel } from "../core/place.ts";
-import { aiText, type ElementInfo, type PairReport, resultText, sizeText } from "../core/report.ts";
+import { aiText, type PairReport, resultText, sizeText } from "../core/report.ts";
 import { formatNumber, formatPx, parseTarget, type Target } from "../core/target.ts";
 import { overlayScale, readBoxModel } from "./box-model.ts";
 import { drawCard, elementCard, gapCard } from "./cards.ts";
@@ -51,17 +44,14 @@ import {
   outlineBox,
 } from "./overlay.ts";
 import { bottomBar, copyPanel, guidesPanel, helpPanel, outlineLegend } from "./panels.ts";
-import { findAll, selectorFor } from "./selector.ts";
+import { scrollUnderPointer } from "./scroll.ts";
+import { infoOf } from "./selector.ts";
 import { clearSettings, defaults, loadSettings, saveGeneral, saveGuides } from "./settings.ts";
+
+import { drawTo, nudge, type Shape, shapeBox, shapeFacts, shapeTitle, toPage } from "./shape.ts";
 
 type Mode = "gap" | "element" | "draw";
 type Panel = "help" | "guides" | "copy";
-/** Drawn shapes use page coordinates, so they stay in place while the page scrolls. */
-interface Shape {
-  tool: "box" | "line";
-  from: Point;
-  to: Point;
-}
 interface Pair {
   a: Element;
   b: Element;
@@ -83,6 +73,9 @@ const BLOCKED_EVENTS = [
 /** A finger that moves further than this is scrolling, not picking. */
 const TAP_DISTANCE = 10;
 const MESSAGE_TIME = 3000;
+/** Space under the bottom bar. */
+const BAR_SPACE = 12;
+const BADGE_HEIGHT = 21;
 
 export function openRuler(onClose: () => void) {
   const host = createHost();
@@ -228,7 +221,7 @@ export function openRuler(onClose: () => void) {
 
   function move(direction: Direction) {
     if (mode === "draw") {
-      nudge(direction, 1);
+      shape = nudge(shape, tool, direction, 1);
       return;
     }
     const from = alive(cursor) ?? alive(b) ?? alive(a);
@@ -247,22 +240,6 @@ export function openRuler(onClose: () => void) {
     if (from !== cursor && cursor === null) resetCheck();
     next.scrollIntoView({ block: "nearest", inline: "nearest" });
     setText(live, nameOf(next));
-  }
-
-  function nudge(direction: Direction, by: number) {
-    if (!shape) {
-      const { width: w, height: h } = viewport();
-      const start = { x: Math.round(w / 2 + scrollX), y: Math.round(h / 2 + scrollY) };
-      shape = { tool, from: start, to: start };
-    }
-    const { to } = shape;
-    const step = {
-      parent: { x: 0, y: -by },
-      child: { x: 0, y: by },
-      previous: { x: -by, y: 0 },
-      next: { x: by, y: 0 },
-    }[direction];
-    shape = { ...shape, to: { x: to.x + step.x, y: to.y + step.y } };
   }
 
   function focusTarget(replacement?: string) {
@@ -314,7 +291,7 @@ export function openRuler(onClose: () => void) {
       if (gap.input.value.trim()) applyTarget();
       else focusTarget();
     } else if (mode === "gap" && alive(a)) cursor = a;
-    else if (mode !== "draw" && hovered && !isFrame(hovered)) pin(hovered);
+    else if (mode !== "draw" && hovered && !blockedReason(hovered)) pin(hovered);
   }
 
   function chooseNext() {
@@ -343,16 +320,6 @@ export function openRuler(onClose: () => void) {
     view = next;
     if (next === "align") gap.input.value = "0";
   }
-
-  const infoOf = (element: Element): ElementInfo => {
-    const selector = selectorFor(element);
-    return {
-      name: nameOf(element),
-      box: boxKind(element).name,
-      selector,
-      matches: findAll(selector).length,
-    };
-  };
 
   function reportText(forAi: boolean): string | null {
     const pair = currentPair();
@@ -589,51 +556,25 @@ export function openRuler(onClose: () => void) {
     }
   }
 
+  const isPdf = document.contentType === "application/pdf";
+  const blockedReason = (element: Element) =>
+    isPdf ? PDF_HINT : isFrame(element) ? FRAME_HINT : "";
+
   function pickAt(point: Point) {
     const element = elementAt(point);
     if (!element) return;
-    if (isFrame(element)) {
-      announce(
-        "Can't measure here: this is an embedded frame, and LayoutProof reads the main page only.",
-      );
+    const blocked = blockedReason(element);
+    if (blocked) {
+      announce(blocked);
       return;
     }
     pin(element);
   }
 
-  const toPage = ({ x, y }: Point): Point => ({ x: x + scrollX, y: y + scrollY });
-  const drawTo = (current: Shape, point: Point, locked: boolean) => {
-    const end = toPage(point);
-    return locked && current.tool === "line" ? lockToAxis(current.from, end) : end;
-  };
-
   function endDrawing() {
     drawing = false;
     if (shape && shape.from.x === shape.to.x && shape.from.y === shape.to.y) shape = null;
   }
-
-  /** The shield would otherwise stop lists and panels inside the page from scrolling. */
-  function scrollUnderPointer(event: WheelEvent) {
-    if (event.ctrlKey || !event.cancelable) return;
-    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-    const by = { x: event.deltaX * unit, y: event.deltaY * unit };
-    let element = elementAt({ x: event.clientX, y: event.clientY });
-    for (; element; element = neighbourAbove(element)) {
-      if (element === document.scrollingElement || element === document.body) return;
-      const { overflowX, overflowY } = getComputedStyle(element);
-      const { scrollTop, scrollLeft } = element;
-      if (/auto|scroll/.test(overflowY) && by.y) element.scrollTop += by.y;
-      if (/auto|scroll/.test(overflowX) && by.x) element.scrollLeft += by.x;
-      if (element.scrollTop !== scrollTop || element.scrollLeft !== scrollLeft) {
-        event.preventDefault();
-        return;
-      }
-    }
-  }
-  const neighbourAbove = (element: Element): Element | null => {
-    const root = element.getRootNode();
-    return element.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-  };
 
   function onControl(event: Event, origin: Element) {
     version++;
@@ -724,7 +665,7 @@ export function openRuler(onClose: () => void) {
     }
     if (/^[\d.,-]$/.test(event.key)) focusTarget(event.key);
     else if (mode === "draw" && event.shiftKey && event.key.startsWith("Arrow") && action) {
-      nudge(action as Direction, 10);
+      shape = nudge(shape, tool, action as Direction, 10);
     } else if (action) actions[action]();
   }
 
@@ -740,32 +681,17 @@ export function openRuler(onClose: () => void) {
 
   // --- Drawing -----------------------------------------------------------------------------------
 
-  const shapeTitle = ({ tool: kind }: Shape) => (kind === "box" ? "Drawn box" : "Drawn line");
-  function shapeFacts({ tool: kind, from, to }: Shape): string[] {
-    const x = to.x - from.x;
-    const y = to.y - from.y;
-    return kind === "box"
-      ? [`Size: ${formatNumber(Math.abs(x))} × ${formatPx(Math.abs(y))}`]
-      : [
-          `Length: ${formatPx(Math.hypot(x, y))}`,
-          `X change: ${formatPx(x)}`,
-          `Y change: ${formatPx(y)}`,
-        ];
-  }
-
-  function shapeBox({ from, to }: Shape): Box {
-    const box = boxFromPoints(from, to);
-    return {
-      left: box.left - scrollX,
-      top: box.top - scrollY,
-      right: box.right - scrollX,
-      bottom: box.bottom - scrollY,
-    };
-  }
-
   function place(element: HTMLElement, focus: Box, avoid: Box[]) {
-    const { offsetWidth, offsetHeight } = element;
-    const spot = placeLabel({ width: offsetWidth, height: offsetHeight }, focus, avoid, viewport());
+    const label = { width: element.offsetWidth, height: element.offsetHeight };
+    const { width: w, height: full } = viewport();
+    const free = full - (bar.element.offsetHeight ? bar.element.offsetHeight + BAR_SPACE : 0);
+    const spot = placeLabel(
+      label,
+      focus,
+      // The letters A and B sit just above their elements.
+      avoid.map((box) => ({ ...box, top: box.top - BADGE_HEIGHT })),
+      { width: w, height: label.height < free ? free : full },
+    );
     element.style.transform = `translate(${Math.round(spot.x)}px, ${Math.round(spot.y)}px)`;
   }
 
@@ -773,7 +699,7 @@ export function openRuler(onClose: () => void) {
     badge.hidden = !box;
     if (!box) return;
     const x = Math.max(0, Math.min(box.left, window.innerWidth - 20));
-    const y = Math.max(0, Math.min(box.top - 21, window.innerHeight - 20));
+    const y = Math.max(0, Math.min(box.top - BADGE_HEIGHT, window.innerHeight - 20));
     badge.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
@@ -789,13 +715,6 @@ export function openRuler(onClose: () => void) {
     if (b && lost(b)) parts.push(missingText("B", b));
     return parts.join(" ");
   }
-
-  /** The middle of the space between two boxes, where the eye already is. */
-  const between = (first: Box, second: Box): Box => {
-    const x = [first.left, first.right, second.left, second.right].sort((p, q) => p - q);
-    const y = [first.top, first.bottom, second.top, second.bottom].sort((p, q) => p - q);
-    return { left: x[1] ?? 0, right: x[2] ?? 0, top: y[1] ?? 0, bottom: y[2] ?? 0 };
-  };
 
   function render() {
     const shapes: SVGElement[] = [];
@@ -969,7 +888,7 @@ export function openRuler(onClose: () => void) {
       mode,
       tool,
       paused,
-      overFrame: !!candidate && isFrame(candidate),
+      blocked: candidate ? blockedReason(candidate) : "",
       pinned: b ? 2 : a ? 1 : 0,
       lost: missing,
       view,
@@ -1005,7 +924,8 @@ export function openRuler(onClose: () => void) {
     }
     const watched = [a, b, cursor, hovered].map((element) => {
       if (!element) return null;
-      return lost(element) ? "lost" : Object.values(boxOf(element));
+      if (!element.isConnected) return "removed";
+      return lost(element) ? "hidden" : Object.values(boxOf(element));
     });
     const state = JSON.stringify([
       watched,
@@ -1064,7 +984,7 @@ export function openRuler(onClose: () => void) {
       if (!target && !gap.input.value) gap.input.value = saved.lastTarget;
       version++;
     },
-    () => console.info("LayoutProof could not read its settings, so it uses the defaults."),
+    () => console.info(`${NAME} could not read its settings, so it uses the defaults.`),
   );
   return close;
 }

@@ -156,3 +156,26 @@ test("F-07 Alt shows a quick distance from the selected element", async ({ ruler
   await ruler.page.keyboard.up("Alt");
   await expect(ruler.tag).not.toContainText("across");
 });
+
+for (const zoom of [0.8, 1.25, 2]) {
+  test(`browser zoom at ${zoom * 100}% does not change numbers or verdicts`, async ({
+    ruler,
+    context,
+  }) => {
+    const [worker] = context.serviceWorkers();
+    await worker?.evaluate(async (factor) => {
+      const [tab] = await chrome.tabs.query({ active: true });
+      await chrome.tabs.setZoom(tab?.id ?? 0, factor);
+    }, zoom);
+    await expect.poll(() => ruler.page.evaluate(() => devicePixelRatio)).toBeCloseTo(zoom, 1);
+    await ruler.open();
+    // Playwright's mouse works in window pixels, so select with the keyboard.
+    await ruler.press("ArrowDown", "ArrowDown", "Enter", "Enter", "ArrowRight", "Enter");
+    await expect(ruler.heading).toHaveText("16 px across");
+    await ruler.check("16");
+    await expect(ruler.verdict).toHaveText("Pass: 16 px, expected 16");
+    const line = ruler.host.locator("svg .line.distance");
+    expect(Number(await line.getAttribute("x1"))).toBeCloseTo(180, 1);
+    expect(Number(await line.getAttribute("x2"))).toBeCloseTo(196, 1);
+  });
+}

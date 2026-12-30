@@ -58,7 +58,7 @@ export function topModal(): Element | null {
   return open[open.length - 1] ?? null;
 }
 
-const above = (element: Element): Element | null => {
+export const above = (element: Element): Element | null => {
   if (element.parentElement) return element.parentElement;
   const root = element.getRootNode();
   return root instanceof ShadowRoot ? root.host : null;
@@ -163,10 +163,22 @@ const isReplaced = (element: Element) =>
 export const isFrame = (element: Element) =>
   /^(iframe|frame|embed|object|fencedframe)$/.test(element.localName);
 
+const TEST_ATTRIBUTES = ["data-testid", "data-test-id", "data-test", "data-cy", "data-qa"];
+
+export function testIdOf(element: Element) {
+  for (const attribute of TEST_ATTRIBUTES) {
+    const value = element.getAttribute(attribute);
+    if (value) return { attribute, value };
+  }
+  return null;
+}
+
 /** A short developer name. It never uses text, labels or values from the page. */
 export function nameOf(element: Element): string {
   const tag = element.localName;
   if (element.id) return `${tag}#${shorten(element.id)}`;
+  const testId = testIdOf(element);
+  if (testId) return `${tag}[${shorten(testId.value)}]`;
   const [first] = element.classList;
   return first ? `${tag}.${shorten(first)}` : tag;
 }

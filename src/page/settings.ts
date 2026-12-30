@@ -1,10 +1,11 @@
-// Everything LayoutProof remembers, on this computer only.
+// Everything the ruler remembers, on this computer only.
 import {
   type BaselineSettings,
   type ColumnSettings,
   DEFAULT_BASELINE,
   DEFAULT_COLUMNS,
 } from "../core/guides.ts";
+import { NAME } from "../core/name.ts";
 
 export interface Guides {
   columns: ColumnSettings;
@@ -51,4 +52,4 @@ export const clearSettings = () => chrome.storage.local.clear();
 
 /** Saving fails after the extension is updated under an open page. Measuring still works. */
 const save = (items: Record<string, unknown>) =>
-  chrome.storage.local.set(items).catch(() => console.info("LayoutProof could not save settings."));
+  chrome.storage.local.set(items).catch(() => console.info(`${NAME} could not save settings.`));

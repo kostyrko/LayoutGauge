@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guide example</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 36px 40px;
+        font: 16px/1.5 system-ui, sans-serif;
+        color: #1f2937;
+        background: #eef2f7;
+      }
+      .card {
+        width: 420px;
+        padding: 24px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px #0002;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .actions {
+        display: flex;
+        gap: 19.5px;
+      }
+      button {
+        width: 120px;
+        height: 40px;
+        font: inherit;
+        color: #fff;
+        background: #2563eb;
+        border: 0;
+        border-radius: 8px;
+      }
+      button:first-child {
+        color: #1f2937;
+        background: #e5e7eb;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" data-testid="invite">
+      <h1>Invite a teammate</h1>
+      <p>They will get an email with a link to join.</p>
+      <div class="actions">
+        <button type="button" data-testid="back">Back</button>
+        <button type="button" data-testid="next">Next</button>
+      </div>
+    </main>
+  </body>
+</html>
