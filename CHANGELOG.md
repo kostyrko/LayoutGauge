@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not released)
+## 1.0.0 (2026-12-30)
 
 The first public version. LayoutGauge is a ruler for web pages: click two elements, type a target such as `16±1`, and see whether the spacing passes.
 
