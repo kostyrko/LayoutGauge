@@ -2,12 +2,11 @@
 // for the extension. The picture stays in memory and is dropped when the lens is turned off.
 import type { Box, Point } from "../core/geometry.ts";
 import { h, s } from "./dom.ts";
+import { takePicture } from "./picture.ts";
 
 export const ZOOMS = [2, 3, 4, 6, 8];
 /** Has to match the size in style.css. */
 const LENS = 240;
-/** Chrome allows two pictures a second. */
-const PICTURE_INTERVAL = 550;
 const SETTLE_TIME = 150;
 const PAGE_CHANGE_TIME = 400;
 
@@ -17,20 +16,6 @@ export const lensArea = ({ x, y }: Point): Box => ({
   right: x + LENS / 2,
   bottom: y + LENS / 2,
 });
-
-const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
-const wait = (time: number) => new Promise((done) => setTimeout(done, time));
-
-/** The website runs the ruler without the extension, and only an extension gets the picture. */
-export const canMagnify = () => typeof chrome.runtime?.sendMessage === "function";
-
-async function takePicture(): Promise<ImageBitmap> {
-  const url: unknown = await chrome.runtime.sendMessage("capture");
-  if (typeof url !== "string") throw new Error("Chrome returned no picture");
-  // Decoded by hand, because the page's security policy can block data addresses.
-  const bytes = Uint8Array.from(atob(url.slice(url.indexOf(",") + 1)), (c) => c.charCodeAt(0));
-  return createImageBitmap(new Blob([bytes], { type: "image/png" }));
-}
 
 /** `onChange` asks for a redraw. `onFail` is called when Chrome refuses to take a picture. */
 export function createLens(root: HTMLElement, onChange: () => void, onFail: () => void) {
@@ -42,7 +27,6 @@ export function createLens(root: HTMLElement, onChange: () => void, onFail: () =
   let use: AbortController | null = null;
   let timer = 0;
   let busy = false;
-  let lastPicture = Number.NEGATIVE_INFINITY;
   /** Raised when the page moves, so a picture taken before that is not used. */
   let moves = 0;
 
@@ -64,16 +48,14 @@ export function createLens(root: HTMLElement, onChange: () => void, onFail: () =
       return;
     }
     busy = true;
-    const move = moves;
+    let move = moves;
     try {
-      await wait(Math.max(0, lastPicture + PICTURE_INTERVAL - performance.now()));
-      root.classList.add("capturing");
-      // Two frames, so that the lines are gone from the screen before the picture is taken.
-      await nextFrame();
-      await nextFrame();
-      if (current.signal.aborted) return;
-      lastPicture = performance.now();
-      const taken = await takePicture();
+      const file = await takePicture(() => {
+        move = moves;
+        if (!current.signal.aborted) root.classList.add("capturing");
+        return () => root.classList.remove("capturing");
+      });
+      const taken = await createImageBitmap(file);
       if (current.signal.aborted || move !== moves) taken.close();
       else {
         drop();
@@ -82,7 +64,6 @@ export function createLens(root: HTMLElement, onChange: () => void, onFail: () =
     } catch {
       if (!current.signal.aborted) onFail();
     } finally {
-      root.classList.remove("capturing");
       busy = false;
       onChange();
     }

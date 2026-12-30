@@ -141,26 +141,35 @@ const stroke = ({ from, to, helper }: Line, className: string) =>
 
 export const distanceLine = (line: Line) => [stroke(line, "halo"), stroke(line, "line distance")];
 
-function lineLabel({ from, to }: Line, value: number) {
+/** In a row that was checked: a mark as well as a colour, so nobody has to tell red from green. */
+export type GapState = "" | "off" | "right";
+const MARKS: Record<GapState, string> = { "": "", off: "✕ ", right: "✓ " };
+
+function lineLabel({ from, to }: Line, value: number, state: GapState = "") {
   const vertical = Math.abs(to.y - from.y) > Math.abs(to.x - from.x);
   const x = (from.x + to.x) / 2 + (vertical ? 6 : 0);
   const y = (from.y + to.y) / 2 + (vertical ? 4 : -7);
   return s(
     "text",
-    { x: at(x), y: at(y), "text-anchor": vertical ? "start" : "middle" },
-    formatNumber(value),
+    { x: at(x), y: at(y), "text-anchor": vertical ? "start" : "middle", class: state },
+    MARKS[state] + formatNumber(value),
   );
 }
 
 /** Distance lines with their numbers. Empty when the relation has nothing to draw. */
-export function distanceDrawing(a: Box, b: Box, relation: Relation): SVGElement[] {
+export function distanceDrawing(
+  a: Box,
+  b: Box,
+  relation: Relation,
+  state: GapState = "",
+): SVGElement[] {
   if (relation.kind === "apart") {
     return (["x", "y"] as const).flatMap((axis) => {
       const value = axis === "x" ? relation.dx : relation.dy;
       if (value <= 0) return [];
       const lines = gapLines(a, b, axis);
       const [main] = lines;
-      return [...lines.flatMap(distanceLine), ...(main ? [lineLabel(main, value)] : [])];
+      return [...lines.flatMap(distanceLine), ...(main ? [lineLabel(main, value, state)] : [])];
     });
   }
   if (relation.kind === "nested") {

@@ -8,7 +8,7 @@ import { OUTLINE_TYPES } from "./outline.ts";
 import type { Guides } from "./settings.ts";
 
 export interface BarView {
-  mode: "gap" | "element" | "draw" | "off";
+  mode: "gap" | "row" | "element" | "draw" | "off";
   tool: "box" | "line";
   hint: string;
   /** The tool under the pointer or with the focus. Its explanation replaces the hint. */
@@ -19,6 +19,7 @@ export interface BarView {
   crosshair: boolean;
   magnifier: boolean;
   zoom: number;
+  scan: boolean;
 }
 
 interface Tool {
@@ -35,6 +36,12 @@ const TOOLS = {
     about: "Click two elements to measure the space between them.",
     key: shownKey("gap"),
     icon: "M2 4h3v12H2zM15 4h3v12h-3zM7.5 10h5M7.5 7.5v5M12.5 7.5v5",
+  },
+  row: {
+    label: "Row",
+    about: "Click one item of a row, list or grid to check every gap in it.",
+    key: shownKey("row"),
+    icon: "M1.5 5h3.4v10H1.5zM8.3 5h3.4v10H8.3zM15.1 5h3.4v10h-3.4zM4.9 10h3.4M11.7 10h3.4",
   },
   element: {
     label: "Element",
@@ -77,6 +84,12 @@ const TOOLS = {
     about: "Outline every element on the page, coloured by type.",
     key: shownKey("outline"),
     icon: "M2.5 3h15v14h-15zM5.5 6h9v3h-9zM5.5 12h3.5v2H5.5zM11.5 12h3v2h-3z",
+  },
+  scan: {
+    label: "Scan",
+    about: "List the margins, padding and gaps on this page that are off your spacing scale.",
+    key: shownKey("scan"),
+    icon: "M3 6.5V3h3.5M13.5 3H17v3.5M17 13.5V17h-3.5M6.5 17H3v-3.5M6.5 7h7M6.5 10h7M6.5 13h4",
   },
   pause: {
     label: "Pause",
@@ -125,8 +138,8 @@ export function bottomBar(canMagnify: boolean) {
       { class: "group", role: "group", "aria-label": label },
       ...ids.map((id) => buttons[id].element),
     );
-  const measure = group("Measure", "gap", "element", "box", "line");
-  const look = group("Look closer", "crosshair", "magnifier", "toggle-guides", "outline");
+  const measure = group("Measure", "gap", "row", "element", "box", "line");
+  const look = group("Look closer", "crosshair", "magnifier", "toggle-guides", "outline", "scan");
 
   const hint = h("span", { class: "hint" });
   const aboutName = h("b");
@@ -152,6 +165,7 @@ export function bottomBar(canMagnify: boolean) {
     update(view: BarView) {
       const pressed: Partial<Record<ToolId, boolean>> = {
         gap: view.mode === "gap",
+        row: view.mode === "row",
         element: view.mode === "element",
         box: view.mode === "draw" && view.tool === "box",
         line: view.mode === "draw" && view.tool === "line",
@@ -159,6 +173,7 @@ export function bottomBar(canMagnify: boolean) {
         magnifier: view.magnifier,
         "toggle-guides": view.guides,
         outline: view.outlined,
+        scan: view.scan,
       };
       for (const [id, on] of Object.entries(pressed)) {
         buttons[id as ToolId].element.setAttribute("aria-pressed", String(on));

@@ -109,6 +109,13 @@ text {
   stroke-width: 4;
   paint-order: stroke;
 }
+text.off {
+  fill: #b3261e;
+  font-size: 14px;
+}
+text.right {
+  fill: #137333;
+}
 
 .badge,
 .tag,
@@ -421,6 +428,55 @@ h3 {
   background: var(--color);
 }
 
+/* What is off, as a list. Each one is a button that shows it on the page. */
+.found {
+  display: grid;
+  gap: 4px;
+  max-height: 172px;
+  margin-top: 8px;
+  overflow: auto;
+}
+.found > button {
+  display: grid;
+  padding: 6px 10px;
+  text-align: left;
+}
+.found > button span {
+  font-size: 12px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.steps {
+  margin: 0 0 6px;
+}
+.steps output {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.panel.scan {
+  top: 12px;
+  left: auto;
+  right: 12px;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  /* The bar stays free below it. */
+  max-height: calc(100vh - 140px);
+}
+.scan .found {
+  flex: 0 1 auto;
+  max-height: none;
+  min-height: 60px;
+}
+.scan .quiet {
+  margin-top: 6px;
+}
+.scan .problem {
+  color: #fdd663;
+}
+
 /* Every tool shows its icon and name, so nobody has to click to find out what is there. */
 .bar {
   left: 50%;
@@ -529,7 +585,7 @@ h3 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .tools {
     flex-wrap: wrap;
   }
@@ -693,4 +749,19 @@ text.coord {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* A screenshot holds the page, the lines and the result, without the controls. */
+.shooting .bar,
+.shooting .panel,
+.shooting .legend,
+.shooting .lens,
+.shooting .actions,
+.shooting .target,
+.shooting .switcher,
+.shooting .picked button {
+  display: none !important;
+}
+.no-pictures [data-do="screenshot"] {
+  display: none;
 }

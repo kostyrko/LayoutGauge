@@ -16,7 +16,7 @@ export function button(action: ActionId, label: string, props: Record<string, st
 }
 
 /** A button that also shows its key, so people learn the shortcut while they use the mouse. */
-function keyButton(action: ActionId, label: string, props: Record<string, string> = {}) {
+export function keyButton(action: ActionId, label: string, props: Record<string, string> = {}) {
   const item = button(action, label, props);
   item.append(h("kbd", { "aria-hidden": "true" }, shownKey(action).replace("Shift ", "⇧")));
   return item;
@@ -75,6 +75,36 @@ export interface GapView extends Heading {
   } | null;
 }
 
+/** The target field with its verdict. `prefix` keeps the ids of two cards apart. */
+export function targetForm(prefix = "") {
+  const id = (name: string) => (prefix ? `${prefix}-${name}` : name);
+  const input = h("input", {
+    id: id("target"),
+    placeholder: "16±1",
+    autocomplete: "off",
+    spellcheck: "false",
+    "aria-describedby": id("verdict"),
+  });
+  const form = h(
+    "div",
+    { class: "row target" },
+    h("label", { for: id("target") }, "Target"),
+    h("span", { class: "field" }, input, h("span", { class: "unit" }, "px")),
+    h("button", { type: "button", class: "main", "data-do": "apply" }, "Check"),
+  );
+  const title = h("div", { class: "title" });
+  const detail = h("div");
+  const verdict = h("div", { id: id("verdict"), class: "verdict" }, title, " ", detail);
+  function showVerdict(view: ({ kind: "pass" | "fail" | "wait" } & VerdictWords) | null) {
+    verdict.hidden = !view;
+    if (!view) return;
+    verdict.className = `verdict ${view.kind}`;
+    setText(title, view.title);
+    setText(detail, view.detail);
+  }
+  return { form, input, verdict, showVerdict };
+}
+
 export function gapCard() {
   const views = {
     distance: h("button", { type: "button", "data-do": "distance" }, "Distance"),
@@ -99,28 +129,13 @@ export function gapCard() {
   const second = pickedRow("B");
   const notes = h("div", { class: "quiet" });
   const choices = h("div", { class: "choices", role: "radiogroup", "aria-label": "What to check" });
-  const input = h("input", {
-    id: "target",
-    placeholder: "16±1",
-    autocomplete: "off",
-    spellcheck: "false",
-    "aria-describedby": "verdict",
-  });
-  const form = h(
-    "div",
-    { class: "row target" },
-    h("label", { for: "target" }, "Target"),
-    h("span", { class: "field" }, input, h("span", { class: "unit" }, "px")),
-    h("button", { type: "button", class: "main", "data-do": "apply" }, "Check"),
-  );
-  const verdictTitle = h("div", { class: "title" });
-  const verdictDetail = h("div");
-  const verdict = h("div", { id: "verdict", class: "verdict" }, verdictTitle, " ", verdictDetail);
+  const { form, input, verdict, showVerdict } = targetForm();
   const actions = h(
     "div",
     { class: "row actions" },
     keyButton("copy", "Copy result"),
     keyButton("copy-ai", "Copy for AI"),
+    keyButton("screenshot", "Screenshot"),
     keyButton("new", "New", { class: "plain" }),
   );
   const element = h(
@@ -155,7 +170,7 @@ export function gapCard() {
     form.hidden = !check;
     actions.hidden = !check;
     choices.hidden = !check || check.metrics.length < 2;
-    verdict.hidden = !check?.verdict;
+    showVerdict(check?.verdict ?? null);
     if (!check) return;
 
     const key = JSON.stringify([check.metrics.map(({ id, value }) => [id, value]), check.chosen]);
@@ -185,11 +200,6 @@ export function gapCard() {
     }
     views.distance.setAttribute("aria-pressed", String(!check.align));
     views.alignment.setAttribute("aria-pressed", String(check.align));
-    if (check.verdict) {
-      verdict.className = `verdict ${check.verdict.kind}`;
-      setText(verdictTitle, check.verdict.title);
-      setText(verdictDetail, check.verdict.detail);
-    }
   }
   return { element, input, update };
 }
@@ -253,6 +263,7 @@ export function elementCard() {
     { class: "row actions" },
     keyButton("copy", "Copy size"),
     keyButton("copy-ai", "Copy for AI"),
+    keyButton("screenshot", "Screenshot"),
   );
   const toggles = h("div", { class: "row" }, spacing, layout);
   const element = h(
@@ -298,6 +309,7 @@ export function drawCard() {
       "div",
       { class: "row actions" },
       keyButton("copy", "Copy size"),
+      keyButton("screenshot", "Screenshot"),
       keyButton("new", "Clear", { class: "plain" }),
     ),
   );

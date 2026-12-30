@@ -6,6 +6,7 @@ import {
   DEFAULT_COLUMNS,
 } from "../core/guides.ts";
 import { NAME } from "../core/name.ts";
+import { DEFAULT_SCALE } from "../core/scale.ts";
 
 export interface Guides {
   columns: ColumnSettings;
@@ -13,6 +14,8 @@ export interface Guides {
 }
 export interface Settings {
   lastTarget: string;
+  /** The spacing scale for the page scan, as typed. */
+  scale: string;
   /** Which card sections are open. */
   spacing: boolean;
   layout: boolean;
@@ -23,6 +26,7 @@ export interface Settings {
 
 export const defaults = (): Settings => ({
   lastTarget: "",
+  scale: DEFAULT_SCALE,
   spacing: false,
   layout: false,
   zoom: 3,
@@ -46,8 +50,8 @@ export async function loadSettings(): Promise<Settings> {
   };
 }
 
-export const saveGeneral = ({ lastTarget, spacing, layout, zoom }: Settings) =>
-  save({ [GENERAL]: { lastTarget, spacing, layout, zoom } });
+export const saveGeneral = ({ lastTarget, scale, spacing, layout, zoom }: Settings) =>
+  save({ [GENERAL]: { lastTarget, scale, spacing, layout, zoom } });
 
 export const saveGuides = ({ guides }: Settings) => save({ [siteKey()]: guides });
 

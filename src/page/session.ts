@@ -2,6 +2,17 @@ import { type Box, between, height, type Point, relate, width } from "../core/ge
 import { columns, firstBaseline } from "../core/guides.ts";
 import { FRAME_HINT, hintFor, PDF_HINT } from "../core/hints.ts";
 import {
+  type AxisFilter,
+  asRelation,
+  findGaps,
+  manyText,
+  manyVerdict,
+  ofAxis,
+  offGaps,
+  offText,
+  tally,
+} from "../core/many.ts";
+import {
   alignMetrics,
   type Check,
   check,
@@ -17,6 +28,7 @@ import {
 import { NAME } from "../core/name.ts";
 import { placeLabel } from "../core/place.ts";
 import { aiText, type PairReport, resultText, sizeText } from "../core/report.ts";
+import { scanText } from "../core/scale.ts";
 import { formatNumber, formatPx, parseTarget, type Target } from "../core/target.ts";
 import { overlayScale, readBoxModel } from "./box-model.ts";
 import { drawCard, elementCard, gapCard, type Picked } from "./cards.ts";
@@ -34,7 +46,7 @@ import {
 } from "./elements.ts";
 import { type ActionId, actionFor } from "./keys.ts";
 import { readLayout } from "./layout.ts";
-import { canMagnify, createLens, lensArea, ZOOMS } from "./magnifier.ts";
+import { createLens, lensArea, ZOOMS } from "./magnifier.ts";
 import { showOutlines } from "./outline.ts";
 import {
   alignmentDrawing,
@@ -48,14 +60,18 @@ import {
   outlineBox,
 } from "./overlay.ts";
 import { bottomBar, copyPanel, guidesPanel, helpPanel, outlineLegend } from "./panels.ts";
+import { canTakePictures, savePicture, takePicture } from "./picture.ts";
+import { type Row, rowBeyond, rowItemAt, rowOf } from "./row.ts";
+import { rowCard } from "./row-card.ts";
+import { createScanner } from "./scan.ts";
 import { scrollUnderPointer } from "./scroll.ts";
-import { infoOf } from "./selector.ts";
+import { infoOf, selectorFor } from "./selector.ts";
 import { clearSettings, defaults, loadSettings, saveGeneral, saveGuides } from "./settings.ts";
 
 import { drawTo, nudge, type Shape, shapeBox, shapeFacts, shapeTitle, toPage } from "./shape.ts";
 
 /** With "off", nothing is measured and the page works normally. */
-type Mode = "gap" | "element" | "draw" | "off";
+type Mode = "gap" | "row" | "element" | "draw" | "off";
 type Panel = "help" | "guides" | "copy";
 interface Pair {
   a: Element;
@@ -70,8 +86,18 @@ interface Pair {
 
 /** Keys that work while no tool is on. Every other key belongs to the page. */
 const IDLE_ACTIONS = new Set<ActionId>([
-  ...(["gap", "element", "box", "line", "crosshair", "magnifier", "zoom-in", "zoom-out"] as const),
-  ...(["columns", "baseline", "guides", "outline", "bar", "help"] as const),
+  ...([
+    "gap",
+    "row",
+    "element",
+    "box",
+    "line",
+    "crosshair",
+    "magnifier",
+    "zoom-in",
+    "zoom-out",
+  ] as const),
+  ...(["columns", "baseline", "guides", "outline", "scan", "screenshot", "bar", "help"] as const),
 ]);
 
 const BLOCKED_EVENTS = [
@@ -84,6 +110,8 @@ const BLOCKED_EVENTS = [
 /** A finger that moves further than this is scrolling, not picking. */
 const TAP_DISTANCE = 10;
 const MESSAGE_TIME = 3000;
+/** The note about private data takes longer to read. */
+const PICTURE_MESSAGE_TIME = 9000;
 /** Space under the bottom bar. */
 const BAR_SPACE = 12;
 const BADGE_HEIGHT = 21;
@@ -109,9 +137,14 @@ export function openRuler(onClose: () => void) {
   let chosenId: MetricId | null = null;
   let target: Target | null = null;
   let targetProblem = "";
+  /** Row mode: the direction to check, and the gap that is shown from the list. */
+  let axisFilter: AxisFilter = "all";
+  let shownGap: number | null = null;
   let shape: Shape | null = null;
   let drawing = false;
   let paused = false;
+  /** A screenshot is being taken, so only the measurement is on screen. */
+  let shooting = false;
   /** The bar and the cards. Hiding them uncovers what is underneath. */
   let cardsShown = true;
   let removeOutlines: (() => void) | null = null;
@@ -133,13 +166,16 @@ export function openRuler(onClose: () => void) {
   let lastHovered: Element | null = null;
   let hoverChanges = 0;
   let drawn = "";
+  let rowFrames = 0;
+  let rowState = "";
   /** Raised by every change that is not visible in the measured boxes. */
   let version = 0;
 
   const gap = gapCard();
   const details = elementCard();
   const draw = drawCard();
-  const magnifierWorks = canMagnify();
+  const many = rowCard();
+  const magnifierWorks = canTakePictures();
   const bar = bottomBar(magnifierWorks);
   const help = helpPanel(magnifierWorks);
   const guides = guidesPanel();
@@ -158,10 +194,27 @@ export function openRuler(onClose: () => void) {
       announce("Chrome could not take a picture of this page, so the magnifier is off.");
     },
   );
+  const scanner = createScanner({
+    announce: (text) => setText(live, text),
+    onScale(text) {
+      settings.scale = text;
+      saveGeneral(settings);
+    },
+  });
+  host.root.classList.toggle("no-pictures", !magnifierWorks);
   const live = h("div", { class: "live", role: "status" });
   host.root.append(
-    ...[legend, badgeA, badgeB, lens.element, tag, gap.element, details.element, draw.element],
-    ...[bar.element, guides.element, help, manual.element, live],
+    ...[legend, badgeA, badgeB, lens.element, tag, gap.element, many.element],
+    ...[
+      details.element,
+      draw.element,
+      scanner.element,
+      bar.element,
+      guides.element,
+      help,
+      manual.element,
+      live,
+    ],
   );
 
   // --- Reading the current measurement ---------------------------------------------------------
@@ -196,16 +249,32 @@ export function openRuler(onClose: () => void) {
     return mode === "gap" && first && second ? readPair(first, second) : null;
   };
 
+  const currentRow = () => {
+    const item = mode === "row" ? alive(a) : null;
+    const row = item && rowOf(item);
+    return row && measureRow(row);
+  };
+
+  function measureRow({ container, items }: Row) {
+    const boxes = items.map(boxOf);
+    const all = findGaps(boxes, getComputedStyle(container).direction === "rtl");
+    return { container, items, boxes, all, gaps: ofAxis(all, axisFilter) };
+  }
+
+  /** The field that a typed number goes to. */
+  const targetField = () => (mode === "row" ? many.input : gap.input);
+  const canCheck = () => !!(mode === "row" ? currentRow() : currentPair());
+
   // --- Actions -----------------------------------------------------------------------------------
 
-  function announce(text: string) {
+  function announce(text: string, time = MESSAGE_TIME) {
     message = text;
     setText(live, text);
     clearTimeout(messageTimer);
     messageTimer = window.setTimeout(() => {
       message = "";
       version++;
-    }, MESSAGE_TIME);
+    }, time);
     version++;
   }
 
@@ -214,7 +283,10 @@ export function openRuler(onClose: () => void) {
     target = null;
     targetProblem = "";
     view = "distance";
+    axisFilter = "all";
+    shownGap = null;
     gap.input.value = settings.lastTarget;
+    many.input.value = settings.lastTarget;
   }
 
   /** Lets the next click replace A or B, while the other one stays. */
@@ -248,6 +320,18 @@ export function openRuler(onClose: () => void) {
 
   function pin(element: Element) {
     cursor = null;
+    if (mode === "row") {
+      const item = rowItemAt(element);
+      if (!item) {
+        announce("There is only one item here. Click an item that repeats.");
+        return;
+      }
+      a = item;
+      b = null;
+      resetCheck();
+      setText(live, `Selected ${currentRow()?.items.length} items like ${nameOf(item)}`);
+      return;
+    }
     if (replaced?.letter === "A" && element === b) {
       announce("That is already element B. Choose a different one.");
       return;
@@ -280,7 +364,8 @@ export function openRuler(onClose: () => void) {
       hovered = null;
       alt = false;
     }
-    if (next === "element") b = null;
+    if (next === "element" || next === "row") b = null;
+    if (next === "row" && a) a = lost(a) ? null : rowItemAt(a);
     if (next !== mode) resetCheck();
     mode = next;
     cursor = null;
@@ -289,6 +374,11 @@ export function openRuler(onClose: () => void) {
   function move(direction: Direction) {
     if (mode === "draw") {
       shape = nudge(shape, tool, direction, 1);
+      return;
+    }
+    if (mode === "off") return;
+    if (mode === "row" && !alive(cursor) && alive(a)) {
+      moveRow(direction);
       return;
     }
     const from = alive(cursor) ?? (replaced ? null : (alive(b) ?? alive(a)));
@@ -309,28 +399,45 @@ export function openRuler(onClose: () => void) {
     setText(live, nameOf(next));
   }
 
+  /** In a row, only the way up and down leads to other gaps. */
+  function moveRow(direction: Direction) {
+    if (!a || (direction !== "parent" && direction !== "child")) return;
+    const next = rowBeyond(a, direction);
+    if (!next) {
+      announce(`There is no ${direction === "parent" ? "larger" : "smaller"} row here.`);
+      return;
+    }
+    a = next;
+    resetCheck();
+    setText(live, `Selected ${currentRow()?.items.length} items like ${nameOf(next)}`);
+  }
+
   function focusTarget(replacement?: string) {
-    if (!currentPair()) return;
+    if (!canCheck()) return;
+    const input = targetField();
     // A fast typist can be ahead of the next frame, and a hidden field can't take focus.
     cardsShown = true;
     render();
     if (replacement !== undefined) {
-      gap.input.value = replacement;
+      input.value = replacement;
       clearVerdict();
     }
-    gap.input.focus({ preventScroll: true });
-    if (replacement === undefined) gap.input.select();
+    input.focus({ preventScroll: true });
+    if (replacement === undefined) input.select();
   }
 
   function clearVerdict() {
     target = null;
     targetProblem = "";
+    shownGap = null;
   }
 
   function applyTarget() {
     const pair = currentPair();
-    if (!pair) return;
-    const parsed = parseTarget(gap.input.value, view === "align");
+    const row = currentRow();
+    if (!pair && !row) return;
+    const input = targetField();
+    const parsed = parseTarget(input.value, view === "align");
     if (!parsed.ok) {
       target = null;
       targetProblem = parsed.message;
@@ -340,10 +447,15 @@ export function openRuler(onClose: () => void) {
     targetProblem = "";
     target = parsed.target;
     if (view === "distance") {
-      settings.lastTarget = gap.input.value.trim();
+      settings.lastTarget = input.value.trim();
       saveGeneral(settings);
     }
     releaseFocus();
+    if (row) {
+      const { title, detail } = manyVerdict(row.gaps, target);
+      setText(live, `${title}. ${detail}`);
+    }
+    if (!pair) return;
     const result = readPair(pair.a, pair.b).check;
     setText(live, result.state === "done" ? verdictText(result, target) : chooseText());
   }
@@ -354,14 +466,36 @@ export function openRuler(onClose: () => void) {
   function confirm() {
     const element = alive(cursor);
     if (element) pin(element);
-    else if (mode === "gap" && currentPair()) {
-      if (gap.input.value.trim()) applyTarget();
+    else if (canCheck()) {
+      if (targetField().value.trim()) applyTarget();
       else focusTarget();
     } else if (mode === "gap" && alive(a)) cursor = a;
     else if (mode !== "draw" && hovered && !blockedReason(hovered)) pin(hovered);
   }
 
+  function setAxisFilter(next: AxisFilter) {
+    axisFilter = next;
+    shownGap = null;
+    const row = currentRow();
+    if (row && target) setText(live, manyVerdict(row.gaps, target).title);
+  }
+
+  /** Shows a gap from the list on the page. The same gap again lets go of it. */
+  function showGap(number: number) {
+    shownGap = shownGap === number ? null : number;
+    const row = currentRow();
+    const found = row?.all.find((item) => item.number === shownGap);
+    if (found) row?.items[found.b]?.scrollIntoView({ block: "center", inline: "nearest" });
+  }
+
   function chooseNext() {
+    const row = currentRow();
+    if (row) {
+      const axes = new Set(row.all.map(({ axis }) => axis));
+      const order: AxisFilter[] = axes.size > 1 ? ["all", "x", "y"] : ["all"];
+      setAxisFilter(order[(order.indexOf(axisFilter) + 1) % order.length] ?? "all");
+      return;
+    }
     const pair = currentPair();
     if (!pair?.metrics.length) return;
     const index = pair.metrics.findIndex((metric) => metric.id === pair.chosen?.id);
@@ -399,6 +533,17 @@ export function openRuler(onClose: () => void) {
       };
       return forAi ? aiText(report) : resultText(report);
     }
+    const row = currentRow();
+    if (row) {
+      const report = {
+        itemName: rowName(row.items),
+        container: infoOf(row.container),
+        selectors: (index: number) => selectorFor(row.items[index] as Element),
+        ...{ items: row.items.length, gaps: row.gaps, filter: axisFilter, target },
+        viewport: viewport(),
+      };
+      return manyText(report, forAi);
+    }
     const element = mode === "element" ? alive(a) : null;
     if (element) {
       const box = boxOf(element);
@@ -413,7 +558,56 @@ export function openRuler(onClose: () => void) {
       );
     }
     if (shape) return sizeText(shapeTitle(shape), shapeFacts(shape), viewport());
-    return null;
+    const scan = scanner.report(viewport());
+    return scan && scanText(scan);
+  }
+
+  /** Items can differ in their first class, so name the kind only when they agree. */
+  function rowName(items: Element[]) {
+    const names = new Set(items.map((item) => nameOf(item)));
+    const tags = new Set(items.map(({ localName }) => localName));
+    const [name = ""] = names.size === 1 ? names : tags.size === 1 ? tags : ["mixed elements"];
+    return name;
+  }
+
+  async function screenshot() {
+    if (shooting) return;
+    if (!magnifierWorks) {
+      announce("Screenshots work in the installed extension, not in this trial on the website.");
+      return;
+    }
+    const show = (on: boolean) => {
+      shooting = on;
+      host.root.classList.toggle("shooting", on);
+      if (host.element.isConnected) render();
+    };
+    try {
+      const picture = await takePicture(() => {
+        show(true);
+        return () => show(false);
+      });
+      if (stop.signal.aborted) return;
+      savePicture(picture);
+      announce(
+        "Screenshot saved to your downloads. It shows the page itself, so check it for private data before you share it.",
+        PICTURE_MESSAGE_TIME,
+      );
+    } catch {
+      announce("Chrome could not take a picture of this page. Click the page and try again.");
+    }
+  }
+
+  function toggleScan() {
+    if (scanner.isOn()) {
+      releaseFocus();
+      scanner.turnOff();
+      return;
+    }
+    openPanel(null);
+    setMode("off");
+    scanner.element.hidden = false;
+    scanner.turnOn(settings.scale);
+    scanner.element.focus({ preventScroll: true });
   }
 
   async function copy(forAi: boolean) {
@@ -505,14 +699,19 @@ export function openRuler(onClose: () => void) {
     else if (b) {
       b = null;
       resetCheck();
-    } else if (a) a = null;
+    } else if (a) {
+      a = null;
+      if (mode === "row") resetCheck();
+    } else if (scanner.clear()) return;
     else if (magnified) setMagnified(false);
     else if (crosshair) crosshair = false;
+    else if (scanner.isOn()) toggleScan();
     else close();
   }
 
   const actions: Record<ActionId, () => void> = {
     gap: () => toggleTool("gap"),
+    row: () => toggleTool("row"),
     element: () => toggleTool("element"),
     box: () => toggleTool("draw", "box"),
     line: () => toggleTool("draw", "line"),
@@ -534,6 +733,8 @@ export function openRuler(onClose: () => void) {
     align: () => setView(view === "align" ? "distance" : "align"),
     copy: () => void copy(false),
     "copy-ai": () => void copy(true),
+    screenshot: () => void screenshot(),
+    scan: toggleScan,
     spacing: () => toggleSection("spacing"),
     layout: () => toggleSection("layout"),
     columns: () => toggleGuide("columns"),
@@ -560,6 +761,9 @@ export function openRuler(onClose: () => void) {
     welcome: () => void chrome.runtime.sendMessage("welcome"),
     target: () => focusTarget(),
     apply: applyTarget,
+    "gaps-all": () => setAxisFilter("all"),
+    "gaps-x": () => setAxisFilter("x"),
+    "gaps-y": () => setAxisFilter("y"),
     distance: () => setView("distance"),
     alignment: () => setView("align"),
     "change-a": () => change("A"),
@@ -568,6 +772,7 @@ export function openRuler(onClose: () => void) {
     forget: () => {
       settings = defaults();
       gap.input.value = "";
+      many.input.value = "";
       clearVerdict();
       clearSettings().then(
         () => announce("Saved settings cleared"),
@@ -720,7 +925,7 @@ export function openRuler(onClose: () => void) {
     if (event.type === "mousedown" && !origin.closest("input, textarea, label, .panel")) {
       event.preventDefault();
     }
-    if (event.type === "input" && origin === gap.input) clearVerdict();
+    if (event.type === "input" && origin === targetField()) clearVerdict();
     if (event.type === "input" && origin instanceof HTMLInputElement && origin.dataset.guide) {
       changeGuide(origin);
     }
@@ -729,12 +934,14 @@ export function openRuler(onClose: () => void) {
       toggleGuide(origin.dataset.toggle as "columns" | "baseline");
     }
     if (event.type !== "click") return;
-    const control = origin.closest<HTMLElement>("[data-do], [data-choose]");
+    const control = origin.closest<HTMLElement>("[data-do], [data-choose], [data-scan]");
     if (!control) return;
     const { do: action, choose: metric } = control.dataset;
     used = control.dataset.about ?? null;
     described = null;
-    if (metric) choose(metric as MetricId);
+    if (control.dataset.scan) scanner.click(control);
+    else if (action === "show-gap") showGap(Number(control.dataset.gap));
+    else if (metric) choose(metric as MetricId);
     else if (action) buttonActions[action]?.();
   }
 
@@ -770,7 +977,7 @@ export function openRuler(onClose: () => void) {
       return;
     }
     if (mode === "off" && !ours) {
-      const helps = !!panel || magnified || crosshair;
+      const helps = !!panel || magnified || crosshair || scanner.isOn();
       const wanted = !!action && (IDLE_ACTIONS.has(action) || (action === "back" && helps));
       if (typing || modified || event.altKey || event.type !== "keydown" || !wanted) return;
     }
@@ -793,13 +1000,14 @@ export function openRuler(onClose: () => void) {
     }
     if (ours && typing) {
       if (event.key === "Escape") back();
-      else if (event.key === "Enter" && origin === gap.input) applyTarget();
+      else if (event.key === "Enter" && origin === targetField()) applyTarget();
+      else if (event.key === "Enter" && origin === scanner.input) scanner.scan();
       else return;
       event.preventDefault();
       return;
     }
     const activates = event.key === "Enter" || event.key === " ";
-    if (ours && activates && origin !== help) return;
+    if (ours && activates && origin !== help && origin !== scanner.element) return;
 
     const scrolls = /^(Page(Up|Down)|Home|End| )$/.test(event.key) && !typing;
     const pressesPage = event.key === " " && document.activeElement !== document.body;
@@ -881,7 +1089,7 @@ export function openRuler(onClose: () => void) {
 
     const first = alive(a);
     const second = alive(b);
-    const candidate = paused ? null : (alive(cursor) ?? alive(hovered));
+    const candidate = paused || shooting ? null : (alive(cursor) ?? alive(hovered));
     const candidateBox = candidate && boxOf(candidate);
     const missing = lostText();
     // Pointing compares with A, or with B while A is being replaced.
@@ -891,7 +1099,9 @@ export function openRuler(onClose: () => void) {
     const preview = compares && (alt || (mode === "gap" && (!b || !!replaced)));
     let label = "";
 
-    if (first) {
+    const row = currentRow();
+    const candidateItem = mode === "row" && candidate ? rowItemAt(candidate) : null;
+    if (first && mode !== "row") {
       const box = boxOf(first);
       const model = mode === "element" && settings.spacing ? readBoxModel(first) : null;
       const scale = model && overlayScale(first);
@@ -900,7 +1110,18 @@ export function openRuler(onClose: () => void) {
     }
     const showsSecond = second && (!preview || second === anchor);
     if (showsSecond) shapes.push(...outlineBox(boxOf(second), "b tint-b"));
-    if (candidate && candidateBox && candidate !== first && candidate !== second) {
+    if (mode === "row" && candidate) {
+      const items = candidateItem ? (rowOf(candidateItem)?.items ?? []) : [];
+      if (!a || !row?.items.includes(candidateItem as Element)) {
+        shapes.push(
+          ...items
+            .map(boxOf)
+            .filter(inWindow)
+            .flatMap((box) => outlineBox(box, "hover", true)),
+        );
+        label = items.length ? `${items.length} × ${rowName(items)}` : "Nothing repeats here";
+      }
+    } else if (candidate && candidateBox && candidate !== first && candidate !== second) {
       shapes.push(
         ...outlineBox(candidateBox, preview ? (anchor === first ? "b" : "a") : "hover", !preview),
       );
@@ -929,7 +1150,23 @@ export function openRuler(onClose: () => void) {
       place(gap.element, focus, [focus]);
     }
 
-    details.element.hidden = !(a && !preview && (mode === "element" || (missing && !b)));
+    many.element.hidden = mode !== "row" || !a;
+    if (row) renderRow(row, shapes);
+    else if (!many.element.hidden) {
+      many.update({
+        ...{ gaps: null, text: missing || "The other items are gone.", caption: "" },
+        ...{ item: a ? nameOf(a) : "", container: "", filter: "all", across: 0, down: 0 },
+        ...{ verdict: null, off: [], shown: null },
+      });
+      place(many.element, { left: 0, top: 0, right: size.width, bottom: 0 }, []);
+    }
+
+    details.element.hidden = !(
+      a &&
+      !preview &&
+      mode !== "row" &&
+      (mode === "element" || (missing && !b))
+    );
     if (!details.element.hidden) renderDetails(first, missing);
 
     draw.element.hidden = !shape || drawing;
@@ -946,29 +1183,35 @@ export function openRuler(onClose: () => void) {
       else place(draw.element, box, [box]);
     }
 
+    const found = scanner.draw();
+    if (found) shapes.push(...found.shapes);
+
     const at = paused ? null : pointer;
     if (crosshair && at) shapes.push(...crosshairDrawing(at, toPage(at), size));
     host.svg.replaceChildren(...shapes);
     if (magnified) lens.draw(at, settings.zoom, shapes);
-    placeBadge(badgeA, first && boxOf(first));
+    placeBadge(badgeA, first && mode !== "row" ? boxOf(first) : null);
     placeBadge(badgeB, showsSecond ? boxOf(second) : null);
 
+    if (found && !label) label = found.label;
     tag.hidden = !label;
     setText(tag, label);
-    const beside = drawing && shape ? shapeBox(shape) : candidateBox;
+    const beside = drawing && shape ? shapeBox(shape) : (candidateBox ?? found?.box);
     if (label && beside) {
       const lensBox = magnified && at ? [lensArea(at)] : [];
       place(tag, beside, [beside, ...(anchor ? [boxOf(anchor)] : []), ...lensBox]);
     }
 
     legend.hidden = !removeOutlines;
+    scanner.element.hidden = !scanner.isOn() || !!panel;
     if (panel === "guides") guides.update(settings.guides, guidesShown, pageWidth);
     host.shield.classList.toggle("draw", mode === "draw");
     host.root.classList.toggle("hands-off", paused || mode === "off");
-    if (!cardsShown) {
-      for (const card of [gap.element, details.element, draw.element]) card.hidden = true;
+    if (!cardsShown && !shooting) {
+      const cards = [gap.element, many.element, details.element, draw.element, scanner.element];
+      for (const card of cards) card.hidden = true;
     }
-    renderBar(pair, candidate, !!missing);
+    renderBar(pair, candidate, !!missing || (mode === "row" && !!a && !row));
   }
 
   function picked(element: Element | null): Picked {
@@ -1021,6 +1264,56 @@ export function openRuler(onClose: () => void) {
     place(gap.element, between(boxA, boxB), [boxA, boxB]);
   }
 
+  const inWindow = ({ left, top, right, bottom }: Box) =>
+    right > 0 && bottom > 0 && left < innerWidth && top < innerHeight;
+
+  function renderRow(row: NonNullable<ReturnType<typeof currentRow>>, shapes: SVGElement[]) {
+    const { boxes, items, gaps, all, container } = row;
+    const off = offGaps(gaps, target);
+    shapes.push(...boxes.filter(inWindow).flatMap((box) => outlineBox(box, "a tint-a", true)));
+    for (const item of gaps) {
+      const first = boxes[item.a] as Box;
+      const second = boxes[item.b] as Box;
+      if (!inWindow(first) && !inWindow(second)) continue;
+      const state = !target ? "" : off.includes(item) ? "off" : "right";
+      const isShown = item.number === shownGap;
+      if (isShown) shapes.push(...[first, second].flatMap((box) => outlineBox(box, "b")));
+      shapes.push(...distanceDrawing(first, second, asRelation(item), state));
+    }
+    const verdict = targetProblem
+      ? ({ kind: "wait", title: targetProblem, detail: "" } as const)
+      : target && manyVerdict(gaps, target);
+    many.update({
+      gaps: gaps.length,
+      text: `${gaps.length === 1 ? "gap" : "gaps"} between ${items.length} items`,
+      caption: tally(gaps),
+      item: `${items.length} × ${rowName(items)}`,
+      container: `Inside ${nameOf(container)}`,
+      filter: axisFilter,
+      across: ofAxis(all, "x").length,
+      down: ofAxis(all, "y").length,
+      verdict:
+        verdict && "pass" in verdict
+          ? { ...verdict, kind: verdict.pass ? "pass" : "fail" }
+          : verdict || null,
+      off: target
+        ? off.slice(0, 50).map((item) => ({
+            ...{ number: item.number, between: item.between },
+            text: offText(item, target as Target),
+          }))
+        : [],
+      shown: shownGap,
+    });
+    const visible = boxes.filter(inWindow);
+    const area = (visible.length ? visible : boxes).reduce((sum, box) => ({
+      left: Math.min(sum.left, box.left),
+      top: Math.min(sum.top, box.top),
+      right: Math.max(sum.right, box.right),
+      bottom: Math.max(sum.bottom, box.bottom),
+    }));
+    place(many.element, area, [area]);
+  }
+
   function renderDetails(element: Element | null, missing: string) {
     if (!element) {
       details.update({
@@ -1068,11 +1361,12 @@ export function openRuler(onClose: () => void) {
       replacing: replaced?.letter ?? null,
       view,
       needsChoice: !!pair && pair.metrics.length > 1 && !pair.chosen,
-      offeredTarget: target ? "" : gap.input.value.trim(),
-      checked: pair?.check.state === "done",
+      offeredTarget: target ? "" : targetField().value.trim(),
+      checked: pair?.check.state === "done" || (mode === "row" && !!target),
       drawn: !!shape && !drawing,
       crosshair,
       magnifier: magnified,
+      scan: scanner.isOn(),
     });
     // While paused the bar is the only way back for people without a keyboard.
     bar.element.hidden = !cardsShown && !paused;
@@ -1087,6 +1381,7 @@ export function openRuler(onClose: () => void) {
       crosshair,
       magnifier: magnified,
       zoom: settings.zoom,
+      scan: scanner.isOn(),
     });
   }
 
@@ -1103,13 +1398,16 @@ export function openRuler(onClose: () => void) {
       const next = elementAt(pointer);
       if (next !== hovered) hovered = next;
     }
-    const watched = [a, b, cursor, hovered].map((element) => {
+    // A long list takes time to measure, so look at its other items less often.
+    if (mode === "row" && ++rowFrames % 10 === 0) rowState = JSON.stringify(currentRow()?.boxes);
+    const watched = [a, b, cursor, hovered, ...scanner.watched()].map((element) => {
       if (!element) return null;
       if (!element.isConnected) return "removed";
       return lost(element) ? "hidden" : Object.values(boxOf(element));
     });
     const state = JSON.stringify([
       watched,
+      rowState,
       version,
       scrollX,
       scrollY,
@@ -1172,6 +1470,7 @@ export function openRuler(onClose: () => void) {
       // Someone quick, or a slow computer, can finish a check before the settings arrive.
       settings = { ...saved, lastTarget: settings.lastTarget || saved.lastTarget };
       if (!target && !gap.input.value) gap.input.value = saved.lastTarget;
+      if (!target && !many.input.value) many.input.value = saved.lastTarget;
       version++;
     },
     () => console.info(`${NAME} could not read its settings, so it uses the defaults.`),

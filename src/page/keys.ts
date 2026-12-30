@@ -1,6 +1,7 @@
 // The one list of keys. Both the keyboard handler and the help screen use it.
 export type ActionId =
   | "gap"
+  | "row"
   | "element"
   | "box"
   | "line"
@@ -16,12 +17,14 @@ export type ActionId =
   | "align"
   | "copy"
   | "copy-ai"
+  | "screenshot"
   | "spacing"
   | "layout"
   | "columns"
   | "baseline"
   | "guides"
   | "outline"
+  | "scan"
   | "crosshair"
   | "magnifier"
   | "zoom-in"
@@ -56,6 +59,7 @@ export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
     title: "Measure (press again to turn off)",
     keys: [
       entry("g", "gap", "Gap: the distance between two elements"),
+      entry("r", "row", "Row: every gap in a row, list or grid"),
       entry("e", "element", "Element: size, position and spacing of one element"),
       entry("d", "box", "Box: drag to draw one and see its size"),
       entry("i", "line", "Line: drag between any two points"),
@@ -79,10 +83,11 @@ export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
     title: "Check and copy",
     keys: [
       entry("t", "target", "Type a target. Typing a number works too"),
-      entry("m", "choice", "Choose the next distance or edge"),
+      entry("m", "choice", "Choose the next distance, edge or direction"),
       entry("a", "align", "Switch between distance and alignment"),
       entry("c", "copy", "Copy the result for a ticket"),
       entry("Shift+c", "copy-ai", "Copy for AI, with selectors", "Shift C"),
+      entry("Shift+s", "screenshot", "Save a screenshot with the lines and the result", "Shift S"),
     ],
   },
   {
@@ -103,6 +108,7 @@ export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
       entry("b", "baseline", "Baseline guides"),
       entry("Shift+l", "guides", "Guide settings", "Shift L"),
       entry("o", "outline", "Outline every element by type"),
+      entry("w", "scan", "Scan the whole page for spacing off your scale"),
     ],
   },
   {
