@@ -10,7 +10,7 @@ You point at a gap and set the target once. After that, you, an AI assistant or 
 
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. You download the extension from GitHub, because it is not in the Chrome Web Store yet. The extra part is not on npm yet.
+LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. You download the extension from GitHub, because it is not in the Chrome Web Store yet. The extra part is [on npm](https://www.npmjs.com/package/layoutgauge).
 
 - [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
@@ -42,7 +42,7 @@ Chrome doesn't update it by itself. For a [new version](https://github.com/kosty
 
 ### Build it yourself
 
-You need this to change the code, or to use the command and the agent server. It takes [Node.js](https://nodejs.org) 22.18 or newer.
+You need this only to change the code. It takes [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```bash
 git clone https://github.com/kostyrko/LayoutGauge.git

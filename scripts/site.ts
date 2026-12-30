@@ -13,8 +13,6 @@ const repo = `https://github.com/${process.env.GITHUB_REPOSITORY ?? "kostyrko/La
 const site = "https://kostyrko.github.io/LayoutGauge";
 /** The extension's address in the Chrome Web Store. Set it when Google has approved it, not before. */
 const store = process.env.STORE_URL ?? "";
-/** Set this to true when the command is on npm, not before. */
-const onNpm = Boolean(process.env.ON_NPM);
 
 const GUIDE = [
   "measure-a-gap",
@@ -133,26 +131,18 @@ const choose = (text: string, name: string, on: boolean) =>
 /** The install page tells people only what works today. */
 async function installPage() {
   const home = process.env.SITE_URL ?? site;
-  const [command, config] = onNpm
-    ? ["npx -y layoutgauge", { command: "npx", args: ["-y", "layoutgauge", "mcp"] }]
-    : [
-        'node "$PWD/dist-cli/layoutgauge.js"',
-        { command: "node", args: ["/full/path/to/LayoutGauge/dist-cli/layoutgauge.js", "mcp"] },
-      ];
+  const config = { command: "npx", args: ["-y", "layoutgauge", "mcp"] };
   const values: Record<string, string> = {
     repo,
     store,
     zip: `${repo}/releases/latest/download/layoutgauge.zip`,
-    command,
+    command: "npx -y layoutgauge",
     config: JSON.stringify(config, null, 2).replaceAll("\n", "\n    "),
     home: `${home}/`,
     page: `${home}/install.html`,
   };
   const text = choose(await read("site/install.md"), "store", store !== "");
-  const markdown = choose(text, "npm", onNpm).replace(
-    /\{\{(\w+)\}\}/g,
-    (_, key) => values[key] ?? "",
-  );
+  const markdown = text.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? "");
   return `<div class="document plain"><article>${toHtml(markdown)}</article></div>`;
 }
 

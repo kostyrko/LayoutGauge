@@ -42,21 +42,7 @@ Your assistant can then check spacing itself:
 
 It opens its own Chrome window in the background, so it can't see your tabs.
 
-{{#npm}}
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
-{{/npm}}
-{{^npm}}
-This part isn't on npm yet, so you build it yourself. You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) 22.18 or newer and Google Chrome.
-
-```bash
-git clone {{repo}}.git
-cd LayoutGauge
-npm install
-npm run build
-```
-
-Then run the line for your assistant in the same `LayoutGauge` folder. Keep the folder, because the assistant starts the server from it.
-{{/npm}}
 
 **Claude Code**
 
@@ -70,7 +56,7 @@ claude mcp add --scope user layoutgauge -- {{command}} mcp
 codex mcp add layoutgauge -- {{command}} mcp
 ```
 
-**Cursor:** add this to `~/.cursor/mcp.json`.{{^npm}} Replace `/full/path/to` with the place of your folder.{{/npm}}
+**Cursor:** add this to `~/.cursor/mcp.json`.
 
 ```json
 {
@@ -86,7 +72,7 @@ Saved checks, CI and pages behind a login are in the [guide for agents and CI]({
 
 ## For AI assistants
 
-These are the steps for an assistant that was asked to set up LayoutGauge. Show each command and get a yes before you run it. You need no account, no administrator rights, and no package other than {{#npm}}`layoutgauge`{{/npm}}{{^npm}}the ones that `npm install` adds in the LayoutGauge folder{{/npm}}.
+These are the steps for an assistant that was asked to set up LayoutGauge. Show each command and get a yes before you run it. You need no account, no administrator rights, and no package other than `layoutgauge`.
 
 {{#store}}
 1. **Start with the extension.** Give the person this link: [{{store}}]({{store}}). Ask them to choose **Add to Chrome** and tell you when it's done. Only they can do this.
@@ -95,16 +81,9 @@ These are the steps for an assistant that was asked to set up LayoutGauge. Show 
 1. **Start with the extension.** Give the person the four points from step 1. Only they can add it to Chrome. Ask them to tell you when it's done.
 {{/store}}
 2. **Ask if they also want you to measure pages.** If not, stop here. The extension is complete without it.
-{{#npm}}
 3. **Check what is there.** `node --version` must show 22.1 or newer, and Google Chrome must be installed. If something is missing, give the person the link to [Node.js](https://nodejs.org) or [Chrome](https://www.google.com/chrome/) and wait.
 4. **Check that the command starts.** `{{command}} --version` prints a version number.
 5. **Connect yourself** with the line for your program from step 2. In another program, add a local (stdio) MCP server named `layoutgauge` with this command: `{{command}} mcp`.
-{{/npm}}
-{{^npm}}
-3. **Build the command.** Ask the person where to keep the folder, and run the four lines from step 2 there. `node --version` must show 22.18 or newer. If something is missing, give the person the link and wait.
-4. **Check that the command starts.** In the LayoutGauge folder, `node dist-cli/layoutgauge.js --version` prints a version number. Don't use `npx`, because the package isn't on npm yet.
-5. **Connect yourself** with the line for your program from step 2. In another program, add a local (stdio) MCP server named `layoutgauge`. Its command is `node`, with the full path of `dist-cli/layoutgauge.js` and `mcp` as arguments.
-{{/npm}}
 6. **Ask the person to start a new session,** because most programs load new tools only then.
 7. **Check the result in the new session.** Call `measure` with `url` `{{home}}`, `a` `[data-testid="back"]` and `b` `[data-testid="invite"]`. It must answer `gap-x: 19.5 px`.
 
