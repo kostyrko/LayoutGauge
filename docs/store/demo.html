@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store example</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 40px;
+        font: 16px/1.5 system-ui, sans-serif;
+        color: #14303f;
+        background: #e6eef2;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .invite {
+        width: fit-content;
+        margin-bottom: 24px;
+        padding: 24px;
+        background: #fff;
+        border-radius: 12px;
+      }
+      .invite p {
+        margin: 8px 0 20px;
+      }
+      .actions {
+        display: flex;
+        gap: 19.5px;
+      }
+      button {
+        width: 160px;
+        height: 48px;
+        padding: 0;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #0e5a73;
+        border: 0;
+        border-radius: 8px;
+      }
+      button:first-child {
+        color: #14303f;
+        background: #d9e4ea;
+      }
+      .plans {
+        display: flex;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .plans li {
+        width: 128px;
+        height: 104px;
+        padding: 16px;
+        background: #fff;
+        border-radius: 12px;
+      }
+      .plans .popular {
+        margin-left: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="invite" data-testid="invite">
+      <h1>Invite a teammate</h1>
+      <p>They will get an email with a link to join.</p>
+      <div class="actions">
+        <button type="button" data-testid="back">Back</button>
+        <button type="button" data-testid="next">Next</button>
+      </div>
+    </main>
+    <ul class="plans" data-testid="plans">
+      <li data-testid="free"><h2>Free</h2>1 person</li>
+      <li data-testid="solo"><h2>Solo</h2>1 person</li>
+      <li class="popular" data-testid="team"><h2>Team</h2>10 people</li>
+      <li data-testid="company"><h2>Company</h2>No limit</li>
+    </ul>
+  </body>
+</html>

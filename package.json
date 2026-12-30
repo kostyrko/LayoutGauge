@@ -23,6 +23,7 @@
     "test:unit": "vitest run tests/unit",
     "test:browser": "npm run site && playwright test --project=browser",
     "guide": "npm run build && playwright test --project=guide",
+    "store": "npm run build && playwright test --project=store",
     "test": "npm run check && npm run test:unit && npm run test:browser"
   },
   "dependencies": {

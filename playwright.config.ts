@@ -7,6 +7,7 @@ export default defineConfig({
   projects: [
     { name: "browser", testDir: "./tests/browser" },
     { name: "guide", testDir: "./docs/guide" },
+    { name: "store", testDir: "./docs/store" },
   ],
   use: { trace: "off" },
 });

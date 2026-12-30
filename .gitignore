@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-cli/
 _site/
+store-images/
 test-results/
 playwright-report/
 coverage/
