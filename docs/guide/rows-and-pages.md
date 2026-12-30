@@ -2,6 +2,8 @@
 
 ## Every gap in a row
 
+![A row of four plans is clicked, and one of its three gaps is off](images/check-a-row.gif)
+
 1. Press `R`, or choose **Row**.
 2. Point at an item of a row, list or grid. Every item that belongs to it is outlined.
 3. Click it. Each gap gets its number.
@@ -16,6 +18,8 @@ The card lists only the gaps that are off. Click one to see it on the page, and 
 Items are neighbours of the same kind. In a mixed row, such as buttons with a divider, all of them count. Masonry layouts, where columns don't line up, can give gaps that don't mean anything.
 
 ## Spacing that is off your scale
+
+![The scan finds a 6 px margin and shows it on the page](images/scan-a-page.gif)
 
 Press `W`, or choose **Scan**. The list shows the margins, padding and gaps on the page that are not on your spacing scale. It is a list of things to look at, not a pass or fail.
 

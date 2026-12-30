@@ -8,6 +8,8 @@ Press `D` for a box or `I` for a line, then drag. Hold `Shift` to keep a line st
 
 ## Check both directions with the crosshair
 
+![The crosshair follows the pointer, and the magnifier enlarges the gap between two buttons](images/look-closer.gif)
+
 Press `X`. One line crosses the whole window from left to right and another from top to bottom, and both follow the pointer. The numbers at the edges are the position on the page. The crosshair works alone or together with any other tool. It can't follow the pointer inside an embedded frame while no measuring tool is on.
 
 ## Enlarge the page
