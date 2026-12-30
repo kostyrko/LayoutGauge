@@ -208,7 +208,7 @@ export function createScanner({ announce, onScale }: ScannerOptions) {
     const finding = current();
     const target = finding && shownElements(finding)[index];
     if (finding && !target) announce("This element is gone or hidden now. Scan the page again.");
-    target?.scrollIntoView({ block: "center", inline: "nearest" });
+    target?.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" });
   }
 
   function row(finding: Finding<Element>, limits: Scale) {
@@ -224,8 +224,11 @@ export function createScanner({ announce, onScale }: ScannerOptions) {
         "aria-pressed": String(isSelected),
       },
       h("b", {}, describeFinding(finding)),
-      h("span", {}, `${name}${total > 1 ? ` × ${total}` : ""}`),
-      h("span", {}, `On the scale: ${closest(value, limits)} px`),
+      h(
+        "span",
+        {},
+        `${name}${total > 1 ? ` × ${total}` : ""}. On the scale: ${closest(value, limits)} px`,
+      ),
     );
     if (!isSelected) return [item];
     const step = (action: string, label: string, sign: string) =>

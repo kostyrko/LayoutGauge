@@ -24,7 +24,8 @@ it("reads one step or a list of sizes", () => {
 
 it("accepts zero, multiples and rounding by the browser, and counts negative margins by size", () => {
   const four = scale("4");
-  for (const value of [0, 4, 16, 400, -8, 15.99, 16.01]) expect(isOnScale(value, four)).toBe(true);
+  for (const value of [0, 1, -1, 4, 16, 400, -8, 15.99, 16.01])
+    expect(isOnScale(value, four)).toBe(true);
   for (const value of [2, 13, -13, 15.9]) expect(isOnScale(value, four)).toBe(false);
   const list = scale("4, 8, 16");
   expect(isOnScale(12, list)).toBe(false);

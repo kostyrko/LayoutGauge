@@ -35,11 +35,15 @@ function around(value: number, scale: Scale): number[] {
   return higher === undefined ? [below] : [below, higher];
 }
 
+/** One pixel usually makes room for a border. It is not spacing that anyone chose. */
+const NUDGE = 1;
+
 /** Zero is always fine. A negative margin counts by its size. */
 export function isOnScale(value: number, scale: Scale): boolean {
   const size = Math.abs(value);
   return (
-    size <= LAYOUT_STEP || around(size, scale).some((item) => Math.abs(item - size) <= LAYOUT_STEP)
+    size <= NUDGE + LAYOUT_STEP ||
+    around(size, scale).some((item) => Math.abs(item - size) <= LAYOUT_STEP)
   );
 }
 
@@ -102,7 +106,10 @@ function sidesText(kind: SpacingKind, sides: SpacingSide[]) {
     return sides.length === 2 ? "" : sides[0] === "row" ? "between rows" : "between columns";
   }
   if (sides.length === 4) return "on all sides";
-  return sides.join(sides.length === 2 ? " and " : ", ");
+  const ordered = (["top", "bottom", "left", "right"] as const).filter((side) =>
+    sides.includes(side),
+  );
+  return ordered.join(ordered.length === 2 ? " and " : ", ");
 }
 
 /** Such as "13 px padding, left and right". */

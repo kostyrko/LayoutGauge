@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LayoutGauge rows</title>
+    <link rel="stylesheet" href="row.css" />
+  </head>
+  <body>
+    <h1>Cards</h1>
+    <!-- R22: gaps of 16, 16, 20 and 16 px. -->
+    <ul id="cards">
+      <li class="card"><h2>One</h2><p>Private text</p><p>More</p></li>
+      <li class="card"><h2>Two</h2><p>Private text</p><p>More</p></li>
+      <li class="card" id="third"><h2>Three</h2><p>Private text</p><p>More</p></li>
+      <li class="card" id="fourth"><h2>Four</h2><p>Private text</p><p>More</p></li>
+      <li class="card"><h2>Five</h2><p>Private text</p><p>More</p></li>
+    </ul>
+    <!-- Three on the first line and two on the second. 16 px across, 24 px down. -->
+    <div id="wrapped">
+      <div class="tile">1</div>
+      <div class="tile" id="tile-2">2</div>
+      <div class="tile">3</div>
+      <div class="tile">4</div>
+      <div class="tile">5</div>
+    </div>
+    <div id="alone"><span id="single">Only one</span></div>
+  </body>
+</html>

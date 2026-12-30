@@ -485,7 +485,12 @@ export function openRuler(onClose: () => void) {
     shownGap = shownGap === number ? null : number;
     const row = currentRow();
     const found = row?.all.find((item) => item.number === shownGap);
-    if (found) row?.items[found.b]?.scrollIntoView({ block: "center", inline: "nearest" });
+    if (found)
+      row?.items[found.b]?.scrollIntoView({
+        behavior: "instant",
+        block: "center",
+        inline: "nearest",
+      });
   }
 
   function chooseNext() {

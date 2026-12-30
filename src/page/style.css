@@ -162,7 +162,7 @@ text.right {
     0 8px 28px #0006;
 }
 .card {
-  width: 340px;
+  width: 350px;
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
   overflow: auto;
@@ -233,6 +233,12 @@ text.right {
   align-items: center;
   gap: 6px;
   margin-top: 10px;
+}
+.actions button {
+  padding-inline: 7px;
+}
+.actions kbd {
+  margin-left: 4px;
 }
 .actions .plain {
   margin-left: auto;
@@ -430,11 +436,15 @@ h3 {
 
 /* What is off, as a list. Each one is a button that shows it on the page. */
 .found {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 4px;
   max-height: 172px;
   margin-top: 8px;
   overflow: auto;
+}
+.found > * {
+  flex: none;
 }
 .found > button {
   display: grid;
