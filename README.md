@@ -10,7 +10,7 @@ You point at a gap and set the target once. After that, you, an AI assistant or 
 
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. Everything is still in development: the extension is not in the Chrome Web Store yet, and the extra part is not on npm yet.
+LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. It is still early: you download the extension from GitHub, because it is not in the Chrome Web Store yet, and the extra part is not on npm yet.
 
 - [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
@@ -31,7 +31,18 @@ A real answer: `Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too lar
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 26 or newer and Chrome 127 or newer.
+You need Chrome 127 or newer.
+
+1. Download [layoutgauge.zip](https://github.com/kostyrko/LayoutGauge/releases/latest/download/layoutgauge.zip) and unzip it. Keep the folder, because Chrome runs the extension from it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the unzipped folder, the one with `manifest.json` in it.
+4. Pin LayoutGauge, open a website and click the icon.
+
+Chrome doesn't update it by itself. For a [new version](https://github.com/kostyrko/LayoutGauge/releases), replace the files in the folder and press the reload arrow on `chrome://extensions`.
+
+### Build it yourself
+
+You need this to change the code, or to use the command and the agent server. It takes [Node.js](https://nodejs.org) 26 or newer.
 
 ```bash
 git clone https://github.com/kostyrko/LayoutGauge.git
@@ -40,9 +51,7 @@ npm install
 npm run build
 ```
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and select the `dist` folder.
-3. Pin LayoutGauge, open a website and click the icon.
+Then load the `dist` folder in Chrome, as described above.
 
 After you change the code, run `npm run build` again and press the reload arrow on `chrome://extensions`.
 
@@ -51,6 +60,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | Command                | What it does                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | `npm run build`        | Builds the extension into `dist`, and the command and agent server into `dist-cli`       |
+| `npm run zip`          | Builds the extension and packs it as `layoutgauge.zip`                                   |
 | `npm test`             | Runs every check below                                                                   |
 | `npm run check`        | Checks types, formatting and lint rules                                                  |
 | `npm run test:unit`    | Tests the calculations                                                                   |
@@ -73,6 +83,11 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `docs/decisions/`     | Why things are built this way                                                                                     |
 
 The extension has no runtime libraries. The command uses `playwright-core` to drive Chrome, and the agent server uses the official MCP library.
+
+### Release
+
+1. Set the new version in `package.json`, `package-lock.json` and `public/manifest.json`, and describe it in the [changelog](CHANGELOG.md) under `## <version> (<date>)`.
+2. Merge it into the default branch. The [release workflow](.github/workflows/release.yml) runs the tests, then publishes a GitHub release with the changelog text and the ZIP. It does nothing when the version already has a release.
 
 ### Permissions
 

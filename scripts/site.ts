@@ -134,6 +134,7 @@ async function installPage() {
   const values: Record<string, string> = {
     repo,
     store,
+    zip: `${repo}/releases/latest/download/layoutgauge.zip`,
     command,
     config: JSON.stringify(config, null, 2).replaceAll("\n", "\n    "),
     home: `${home}/`,
