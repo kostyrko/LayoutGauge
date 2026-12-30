@@ -1,0 +1,74 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { expect, type Page, test } from "@playwright/test";
+
+const SITE = resolve(import.meta.dirname, "../../_site");
+const open = (page: Page, name: string) => page.goto(`${pathToFileURL(SITE)}/${name}`);
+
+async function pick(page: Page, ...ids: string[]) {
+  for (const id of ids) {
+    const box = await page.getByTestId(id).boundingBox();
+    if (!box) throw new Error(`No box for ${id}`);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
+}
+
+test("finds the three mistakes on the home page with the real ruler", async ({ page }) => {
+  await open(page, "index.html");
+  await page.getByRole("button", { name: "Try the ruler on this page" }).click();
+  const card = page.locator("layoutgauge-ruler .card:visible");
+  await expect(page.locator("layoutgauge-ruler")).toHaveCount(1);
+
+  await pick(page, "back", "invite");
+  await page.keyboard.type("16±1");
+  await page.keyboard.press("Enter");
+  await expect(card).toContainText("+3.5 px");
+
+  const startAgain = async () => {
+    await page.keyboard.press("n");
+    await expect(card).toHaveCount(0);
+  };
+  for (const [first, second, gap] of [
+    ["row-1", "row-2", "12 px"],
+    ["row-2", "row-3", "9 px"],
+  ] as const) {
+    await startAgain();
+    await pick(page, first, second);
+    await expect(card.locator(".big")).toContainText(gap);
+  }
+
+  await startAgain();
+  await pick(page, "avatar", "title");
+  await page.keyboard.press("a");
+  await card
+    .getByRole("radio", { name: "Middle" })
+    .or(card.getByRole("button", { name: "Middle" }))
+    .click();
+  await expect(card.locator(".big")).toContainText("3 px");
+});
+
+test("starts the ruler on the guide page and closes it", async ({ page }) => {
+  await open(page, "guide.html");
+  await page.getByRole("button", { name: "Start the ruler" }).click();
+  await expect(page.locator("layoutgauge-ruler")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("layoutgauge-ruler")).toHaveCount(0);
+});
+
+for (const width of [360, 768, 1280]) {
+  test(`fits a ${width} px wide window`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const name of ["index.html", "guide.html", "how-we-measure.html", "privacy.html"]) {
+      await open(page, name);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, name).toBe(0);
+    }
+  });
+}
+
+test("shows the true distance between the two blocks", async ({ page }) => {
+  await open(page, "index.html");
+  await expect(page.locator("[data-block-gap]")).toHaveText("64 px");
+});

@@ -1,0 +1,172 @@
+<section class="hero">
+  <h1>Is that gap really 16 px?</h1>
+  <p class="lead">
+    Click two elements on any web page and type <code>16±1</code>. LayoutGauge tells you whether the
+    spacing passes, and by how much it misses.
+  </p>
+  <p class="actions">
+    <button type="button" class="button" data-start-ruler>Try the ruler on this page</button>
+    <a href="#install">Install it in Chrome</a>
+  </p>
+</section>
+
+<section class="blocks" id="try" aria-labelledby="try-title">
+  <div class="block block-a" data-testid="block-a">
+    <div class="window">
+      <div class="person">
+        <span class="avatar" data-testid="avatar" aria-hidden="true"></span>
+        <strong data-testid="title">Invite to Atlas</strong>
+      </div>
+      <div class="field" data-testid="row-1">ada@example.com</div>
+      <div class="field" data-testid="row-2">grace@example.com</div>
+      <div class="field" data-testid="row-3">alan@example.com</div>
+      <div class="buttons">
+        <button type="button" tabindex="-1" data-testid="back">Back</button>
+        <button type="button" tabindex="-1" data-testid="invite">Invite</button>
+      </div>
+    </div>
+  </div>
+  <div class="dimension" aria-hidden="true"><span data-block-gap>64 px</span></div>
+  <div class="block block-b" data-testid="block-b">
+    <h2 id="try-title">Three things here don’t match the design</h2>
+    <p>Start the ruler and find them. It is the real one, and you don’t have to install anything.</p>
+    <ol>
+      <li>
+        <strong>The buttons should be 16±1 px apart.</strong>
+        Click Back, then Invite. Type <kbd>16±1</kbd> and press <kbd>Enter</kbd>.
+      </li>
+      <li>
+        <strong>The rows should be 12 px apart.</strong>
+        Press <kbd>N</kbd> or choose <em>New</em>, and check both gaps.
+      </li>
+      <li>
+        <strong>The circle and the title should be level.</strong>
+        Select both, press <kbd>A</kbd> or choose <em>Alignment</em>, then <em>Middle</em>.
+      </li>
+    </ol>
+    <button type="button" class="button" data-start-ruler>Start the ruler</button>
+    <details>
+      <summary>Show the answers</summary>
+      <p>
+        The buttons are 19.5 px apart, which is 3.5 px too much. The second row gap is 9 px instead
+        of 12. The title sits 3 px lower than the circle.
+      </p>
+    </details>
+  </div>
+</section>
+
+<section aria-labelledby="steps-title">
+  <h2 id="steps-title">From “looks off” to a clear ticket</h2>
+  <ol class="steps">
+    <li>
+      <div>
+        <h3>Measure</h3>
+        <p>Click one element, then the other. You see the distance before you even click.</p>
+        <p><a href="guide.html#measure-a-gap">How to measure a gap</a></p>
+      </div>
+      {{recording:measure-a-gap}}
+    </li>
+    <li>
+      <div>
+        <h3>Check</h3>
+        <p>
+          Type what the design says, with a tolerance if you like. You get a pass or a fail, not a
+          number to argue about.
+        </p>
+        <p><a href="guide.html#check-a-target">How to check a target</a></p>
+      </div>
+      {{recording:check-a-target}}
+    </li>
+    <li>
+      <div>
+        <h3>Copy</h3>
+        <p>
+          One key copies the result for a ticket. Another copies it for an AI assistant, with
+          selectors that lead to the right code.
+        </p>
+        <p><a href="guide.html#copy-a-result">How to copy a result</a></p>
+      </div>
+      {{recording:copy-a-result}}
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="people-title">
+  <h2 id="people-title">Who it’s for</h2>
+  <div class="people">
+    <div>
+      <h3>Testers</h3>
+      <p>
+        Report “19.5 px, expected 16±1” instead of “the spacing looks wrong”. It works over open
+        modals, in Chrome’s device mode and inside open web components.
+      </p>
+    </div>
+    <div>
+      <h3>Designers</h3>
+      <p>
+        Compare the built page with your design. Check gaps and alignment, or lay your column grid
+        and baseline over the page. You don’t need to open DevTools.
+      </p>
+    </div>
+    <div>
+      <h3>People working with AI agents</h3>
+      <p>
+        An assistant can easily miss that a gap is 3.5 px too wide. Press <kbd>Shift</kbd>
+        <kbd>C</kbd> and paste the facts: which elements, measured, expected and the difference.
+      </p>
+    </div>
+  </div>
+  <figure class="report">
+    <pre>{{ai-report}}</pre>
+    <figcaption>What your assistant gets. The page’s text and address are never included.</figcaption>
+  </figure>
+</section>
+
+<section class="more" aria-labelledby="more-title">
+  <div>
+    <h2 id="more-title">See why the gap is there</h2>
+    <p>
+      Click one element to see its margins, padding, borders and content size in colour. If it’s
+      part of a flex or grid layout, you see those settings too.
+    </p>
+    <ul>
+      <li><a href="guide.html#margins-and-padding">Margins, padding, flex and grid</a></li>
+      <li><a href="guide.html#check-alignment">Alignment of edges and centres</a></li>
+      <li><a href="guide.html#column-and-baseline-guides">Column and baseline guides</a></li>
+      <li><a href="guide.html#draw-a-box-or-a-line">Boxes and lines you draw yourself</a></li>
+      <li><a href="guide.html#outline-every-element">Outlines around every element</a></li>
+      <li><a href="guide.html#keys">Every key</a></li>
+    </ul>
+  </div>
+  {{recording:margins-and-padding}}
+</section>
+
+<section class="install" id="install" aria-labelledby="install-title">
+  <div>
+    <h2 id="install-title">Install it in Chrome</h2>
+    <p>
+      LayoutGauge isn’t in the Chrome Web Store yet, so for now you build it yourself. You need
+      <a href="https://nodejs.org">Node.js</a> 26 or newer and Chrome 127 or newer.
+    </p>
+    <pre>git clone {{repo}}.git layoutgauge
+cd layoutgauge
+npm install
+npm run build</pre>
+    <ol>
+      <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+      <li>Choose <strong>Load unpacked</strong> and select the <code>dist</code> folder.</li>
+      <li>Pin LayoutGauge, open a website and click the icon.</li>
+    </ol>
+    <p>It runs only on the page where you open it, and <a href="privacy.html">sends nothing anywhere</a>.</p>
+  </div>
+  <div>
+    <h2>Planned for the public release</h2>
+    <p>None of this works yet.</p>
+    <ul>
+      <li>Install from the Chrome Web Store with one click.</li>
+      <li>Save a check and run it again later.</li>
+      <li>Let an AI agent run your saved checks itself. This will be an optional extra from npm.</li>
+      <li>Scan a whole page for spacing that doesn’t fit your scale.</li>
+    </ul>
+  </div>
+</section>

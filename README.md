@@ -16,8 +16,8 @@ LayoutGauge is a Chrome extension for testers, designers and developers. It is i
 You need [Node.js](https://nodejs.org) 26 or newer and Chrome 127 or newer.
 
 ```bash
-git clone https://github.com/kostyrko/LayoutGauge.git
-cd LayoutGauge
+git clone https://github.com/kostyrko/LayoutProof.git layoutgauge
+cd layoutgauge
 npm install
 npm run build
 ```
@@ -38,6 +38,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `npm run test:unit`    | Tests the calculations                                                                   |
 | `npm run test:browser` | Tests the built extension in Chromium. Run `npx playwright install chromium` once first. |
 | `npm run format`       | Fixes formatting                                                                         |
+| `npm run site`         | Builds the website into `_site`                                                          |
 | `npm run guide`        | Records the guide's pictures again. Needs [ImageMagick](https://imagemagick.org).        |
 
 ### Structure
@@ -49,6 +50,7 @@ After you change the code, run `npm run build` again and press the reload arrow 
 | `src/page/`           | Finding elements, reading styles, drawing, cards and settings                                                     |
 | `src/background.ts`   | Injects the ruler when you click the icon                                                                         |
 | `tests/control-page/` | A page whose correct numbers are [worked out by hand](tests/control-page/expected.md)                             |
+| `site/`               | The website. `scripts/site.ts` adds the pages from `docs/`, so the guide has one source.                          |
 | `docs/decisions/`     | Why things are built this way                                                                                     |
 
 There are no runtime libraries.

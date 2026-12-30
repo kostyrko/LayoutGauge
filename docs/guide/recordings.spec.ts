@@ -49,7 +49,9 @@ class Recorder {
     await this.ruler.page.mouse.up();
   }
 
+  /** The website shows the last frame as a still picture to people who asked for less motion. */
   save(name: string) {
+    execFileSync("magick", [this.frames.at(-1) ?? "", join(IMAGES, `${name}.png`)]);
     execFileSync("magick", [
       ...["-loop", "0", ...this.frames, "-layers", "Optimize", join(IMAGES, `${name}.gif`)],
     ]);
