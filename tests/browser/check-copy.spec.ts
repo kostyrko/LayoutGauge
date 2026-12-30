@@ -5,7 +5,7 @@ test("F-20 to F-22: verdicts, unreadable targets and the last target", async ({ 
   await ruler.pick("#gap-a", "#gap-b");
   await expect(ruler.verdict).toHaveCount(0);
   await ruler.check("12±1");
-  await expect(ruler.verdict).toHaveText("Fail: 16 px, expected 12±1, +4 px");
+  await expect(ruler.verdict).toHaveText("Fail: 4 px too large Measured 16 px, expected 12±1 px");
   await ruler.press("t");
   await ruler.check("abc");
   await expect(ruler.verdict).toHaveText("Use a number such as 16, or 16±1.");
@@ -25,7 +25,7 @@ test("P-1 diagonal elements need a choice of axis", async ({ ruler }) => {
   await ruler.check("20");
   await expect(ruler.verdict).toHaveText("Choose which distance to check.");
   await ruler.press("m", "m");
-  await expect(ruler.verdict).toHaveText("Pass: 20 px, expected 20");
+  await expect(ruler.verdict).toHaveText("Pass Measured 20 px, expected 20 px");
 });
 
 test("F-23 checks alignment", async ({ ruler }) => {
@@ -33,12 +33,12 @@ test("F-23 checks alignment", async ({ ruler }) => {
   await ruler.pick("#gap-a", "#touch-b");
   await ruler.press("a");
   const expected = {
-    Left: "Pass: 0 px",
-    Centre: "Pass: 0 px",
-    Right: "Pass: 0 px",
-    Top: "Fail: 40 px",
-    Middle: "Fail: 35 px",
-    Bottom: "Fail: 30 px",
+    Left: "Pass Measured 0 px",
+    Centre: "Pass Measured 0 px",
+    Right: "Pass Measured 0 px",
+    Top: "Fail: 40 px too low Measured 40 px",
+    Middle: "Fail: 35 px too low Measured 35 px",
+    Bottom: "Fail: 30 px too low Measured 30 px",
   };
   await ruler.press("Enter");
   for (const [name, verdict] of Object.entries(expected)) {

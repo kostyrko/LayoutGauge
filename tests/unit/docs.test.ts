@@ -41,6 +41,7 @@ it("gives a next step from the first click to the result", () => {
     blocked: "",
     pinned: 0,
     lost: false,
+    replacing: null,
     view: "distance",
     needsChoice: false,
     offeredTarget: "",
@@ -49,6 +50,7 @@ it("gives a next step from the first click to the result", () => {
   } as const;
   expect(hintFor(base)).toBe("Click the first element.");
   expect(hintFor({ ...base, pinned: 1 })).toContain("Click the second element.");
+  expect(hintFor({ ...base, pinned: 1, replacing: "A" })).toContain("Click the new element A");
   expect(hintFor({ ...base, pinned: 2 })).toContain("Type a target");
   expect(hintFor({ ...base, pinned: 2, offeredTarget: "16±1" })).toContain("check against 16±1");
   expect(hintFor({ ...base, pinned: 2, needsChoice: true })).toContain("Choose which distance");

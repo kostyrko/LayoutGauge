@@ -5,6 +5,7 @@
 The first working version.
 
 - Measure the gap between two elements, including inner distances, touching and overlapping elements.
+- See the name and size of both elements, and change one of them without starting again.
 - Check a gap or an alignment against a target such as `16±1`.
 - Copy a result for a ticket or for an AI assistant.
 - See size, position, margins, padding, flex and grid details of an element.

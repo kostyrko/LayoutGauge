@@ -21,7 +21,7 @@ test("B can be changed without picking A again, and pointing previews the distan
   await ruler.press("h");
   await ruler.pick("#diagonal");
   await ruler.press("h");
-  await expect(ruler.heading).toHaveText("120 px across, 20 px down");
+  await expect(ruler.heading).toHaveText("Diagonal: two distances");
 });
 
 test("R03 describes touching and overlapping elements in words", async ({ ruler }) => {
@@ -33,8 +33,36 @@ test("R03 describes touching and overlapping elements in words", async ({ ruler 
   await expect(ruler.heading).toHaveText("Overlapping: 4 px across, 40 px down");
   await ruler.check("0");
   await expect(ruler.verdict).toHaveText(
-    "Fail: the elements overlap, so there is no gap. Expected 0",
+    "Fail: the elements overlap There is no gap, expected 0 px",
   );
+});
+
+test("a wrong pick can be seen and changed while the other element stays", async ({ ruler }) => {
+  await ruler.open();
+  await ruler.pick("#gap-a", "#touch-b");
+  await expect(ruler.card).toContainText("There is no gap between A and B.");
+  await expect(ruler.card.locator(".picked").first()).toContainText("div#gap-a 80 × 40");
+  await expect(ruler.host.locator("svg .line.distance")).toHaveCount(1);
+
+  await ruler.card.getByRole("button", { name: "Change B" }).click();
+  await expect(ruler.hint).toHaveText("Click the new element B, or press Esc to keep the old one.");
+  await ruler.pick("#gap-b");
+  await expect(ruler.heading).toHaveText("16 px across");
+
+  await ruler.card.getByRole("button", { name: "Change A" }).click();
+  await expect(ruler.card).toHaveCount(0);
+  await ruler.point("#gap-a");
+  await expect(ruler.tag).toContainText("16 px across");
+  await ruler.pick("#gap-b");
+  await expect(ruler.hint).toHaveText("That is already element B. Choose a different one.");
+  await ruler.press("Escape");
+  await expect(ruler.card.locator(".picked").first()).toContainText("div#gap-a");
+
+  // The keyboard starts from the old element: its next sibling is B, so go to the parent.
+  await ruler.card.getByRole("button", { name: "Change A" }).focus();
+  await ruler.press("Enter", "ArrowUp", "ArrowUp", "Enter");
+  await expect(ruler.card.locator(".picked").first()).not.toContainText("div#gap-a");
+  await expect(ruler.card.locator(".picked").last()).toContainText("div#gap-b");
 });
 
 test("R04 lines stay on the elements while the page and a container scroll", async ({ ruler }) => {
@@ -72,9 +100,9 @@ test("R06 follows a page change and updates the verdict", async ({ ruler }) => {
   await ruler.open();
   await ruler.pick("#gap-a", "#gap-b");
   await ruler.check("16");
-  await expect(ruler.verdict).toHaveText("Pass: 16 px, expected 16");
+  await expect(ruler.verdict).toHaveText("Pass Measured 16 px, expected 16 px");
   await ruler.page.evaluate(() => document.body.classList.add("changed"));
-  await expect(ruler.verdict).toHaveText("Fail: 20 px, expected 16, +4 px");
+  await expect(ruler.verdict).toHaveText("Fail: 4 px too large Measured 20 px, expected 16 px");
 });
 
 test("F-10 says when an element is hidden or removed", async ({ ruler }) => {
@@ -90,7 +118,7 @@ test("F-10 says when an element is hidden or removed", async ({ ruler }) => {
   await ruler.press("h");
   await ruler.pick("#diagonal");
   await ruler.press("h");
-  await expect(ruler.heading).toHaveText("120 px across, 20 px down");
+  await expect(ruler.heading).toHaveText("Diagonal: two distances");
 });
 
 test("R07 shows and checks the four inner distances", async ({ ruler }) => {
@@ -98,11 +126,11 @@ test("R07 shows and checks the four inner distances", async ({ ruler }) => {
   // The point is outside the inner element.
   await ruler.page.mouse.click(600, 130);
   await ruler.pick("#inner");
-  await expect(ruler.heading).toHaveText("B is inside A: left 16, top 12, right 84, bottom 48 px");
+  await expect(ruler.heading).toHaveText("B is inside A");
   await ruler.check("12");
   await expect(ruler.verdict).toHaveText("Choose which distance to check.");
   await ruler.card.getByRole("radio", { name: "Top 12" }).click();
-  await expect(ruler.verdict).toHaveText("Pass: 12 px, expected 12");
+  await expect(ruler.verdict).toHaveText("Pass Measured 12 px, expected 12 px");
 });
 
 test("R08 passes a fractional gap that Chromium rounds", async ({ ruler }) => {
@@ -110,7 +138,7 @@ test("R08 passes a fractional gap that Chromium rounds", async ({ ruler }) => {
   await ruler.pick("#fraction-a", "#fraction-b");
   await expect(ruler.heading).toHaveText("15.89 px across");
   await ruler.check("16+-0,1");
-  await expect(ruler.verdict).toHaveText("Pass: 15.89 px, expected 16±0.1, -0.11 px");
+  await expect(ruler.verdict).toHaveText("Pass Measured 15.89 px, expected 16±0.1 px");
 });
 
 test("R09 explains which box was measured", async ({ ruler }) => {
@@ -143,7 +171,7 @@ test("F-08 arrow keys walk the tree, and the keyboard alone can measure", async 
   await ruler.press("ArrowDown", "ArrowDown", "Enter", "Enter", "ArrowRight", "Enter");
   await expect(ruler.heading).toHaveText("16 px across");
   await ruler.check("16");
-  await expect(ruler.verdict).toHaveText("Pass: 16 px, expected 16");
+  await expect(ruler.verdict).toHaveText("Pass Measured 16 px, expected 16 px");
 });
 
 test("F-07 Alt shows a quick distance from the selected element", async ({ ruler }) => {
@@ -173,7 +201,7 @@ for (const zoom of [0.8, 1.25, 2]) {
     await ruler.press("ArrowDown", "ArrowDown", "Enter", "Enter", "ArrowRight", "Enter");
     await expect(ruler.heading).toHaveText("16 px across");
     await ruler.check("16");
-    await expect(ruler.verdict).toHaveText("Pass: 16 px, expected 16");
+    await expect(ruler.verdict).toHaveText("Pass Measured 16 px, expected 16 px");
     const line = ruler.host.locator("svg .line.distance");
     expect(Number(await line.getAttribute("x1"))).toBeCloseTo(180, 1);
     expect(Number(await line.getAttribute("x2"))).toBeCloseTo(196, 1);

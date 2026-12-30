@@ -6,7 +6,7 @@ Press `D` and drag. Press `D` again to switch between a box and a line. Hold `Sh
 
 ## Check alignment
 
-Select two elements and press `A`. Choose which edges should line up. The target starts at `0`, and you can type another offset such as `8±1`.
+Select two elements and press `A`, or choose **Alignment** at the top of the card. Then click which edges should line up. The target starts at `0`, and you can type another offset such as `8±1`.
 
 ## Column and baseline guides
 

@@ -17,7 +17,7 @@ for (const order of ["before", "after"]) {
     await ruler.target.click();
     await ruler.page.keyboard.type("24");
     await ruler.card.getByRole("button", { name: "Check" }).click();
-    await expect(ruler.verdict).toHaveText("Pass: 24 px, expected 24");
+    await expect(ruler.verdict).toHaveText("Pass Measured 24 px, expected 24 px");
 
     // Esc belongs to the ruler, so the modal stays open.
     await ruler.press("Escape", "Escape");
@@ -182,16 +182,26 @@ test("F-54 every button works with Tab and Enter, and focus stays in the ruler",
   await ruler.open();
   await ruler.pick("#gap-a", "#gap-b");
   await expect(ruler.card).toBeVisible();
+  // The first child is the label. A key such as "C" can follow it.
   const focused = () =>
-    ruler.page.evaluate(
-      () => document.querySelector("layoutgauge-ruler")?.shadowRoot?.activeElement?.textContent,
-    );
+    ruler.page.evaluate(() => {
+      const active = document.querySelector("layoutgauge-ruler")?.shadowRoot?.activeElement;
+      return active?.firstChild?.textContent ?? active?.localName;
+    });
   const seen: (string | null | undefined)[] = [];
-  for (let index = 0; index < 14; index++) {
+  for (let index = 0; index < 18; index++) {
     await ruler.press("Tab");
     seen.push(await focused());
   }
-  for (const name of ["Check", "Copy result", "Copy for AI", "Alignment", "Guides", "Pause"]) {
+  for (const name of [
+    "Change",
+    "Check",
+    "Copy result",
+    "Copy for AI",
+    "Alignment",
+    "Guides",
+    "Pause",
+  ]) {
     expect(seen).toContain(name);
   }
   expect(seen).not.toContain(undefined);
