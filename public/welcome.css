@@ -84,6 +84,20 @@ kbd {
   gap: 8px;
   margin-top: 14px;
 }
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 12px;
+  cursor: pointer;
+}
+input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #57dcea;
+}
 .links {
   gap: 16px;
   margin-top: 10px;
