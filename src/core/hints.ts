@@ -1,0 +1,45 @@
+export interface HintState {
+  mode: "gap" | "element" | "draw";
+  tool: "box" | "line";
+  paused: boolean;
+  overFrame: boolean;
+  /** How many elements are pinned. */
+  pinned: 0 | 1 | 2;
+  lost: boolean;
+  view: "distance" | "align";
+  needsChoice: boolean;
+  offeredTarget: string;
+  checked: boolean;
+  drawn: boolean;
+}
+
+/** One hint at a time: the next useful step. */
+export function hintFor(state: HintState): string {
+  if (state.paused) return "Paused, so the page works normally. Press P to continue.";
+  if (state.overFrame) {
+    return "Can't measure here: this is an embedded frame, and LayoutProof reads the main page only.";
+  }
+  if (state.mode === "draw") {
+    if (state.drawn) return "Press C to copy the size, or drag again. Arrow keys adjust the end.";
+    return state.tool === "box"
+      ? "Drag to draw a box. Press D for a line."
+      : "Drag to draw a line. Hold Shift to keep it straight.";
+  }
+  if (state.lost) return "Click an element to replace the missing one, or press Esc.";
+  if (state.mode === "element") {
+    return state.pinned
+      ? "Hold Alt and point at another element for a quick distance."
+      : "Click an element to see its details.";
+  }
+  if (state.pinned === 0) return "Click the first element.";
+  if (state.pinned === 1) return "Click the second element. Press ↑ if you need a wider first one.";
+  if (state.checked) return "Press C to copy the result, or N for a new gap.";
+  if (state.needsChoice) {
+    return state.view === "align"
+      ? "Choose which edges should line up."
+      : "Choose which distance to check.";
+  }
+  return state.offeredTarget
+    ? `Press Enter to check against ${state.offeredTarget}, or type another target.`
+    : "Type a target such as 16±1, then press Enter.";
+}

@@ -1,0 +1,227 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 2000px;
+  font:
+    16px / 24px Arial,
+    sans-serif;
+}
+.abs {
+  position: absolute;
+  margin: 0;
+}
+
+/* R01: A ends at x = 180 and B starts at x = 196. */
+#gap-a {
+  left: 100px;
+  top: 40px;
+  width: 80px;
+  height: 40px;
+  background: #cfe3ff;
+}
+#gap-b {
+  left: 196px;
+  top: 40px;
+  width: 80px;
+  height: 40px;
+  background: #ffe0c2;
+}
+body.changed #gap-b {
+  left: 200px;
+}
+body.overlap #gap-b {
+  left: 176px;
+}
+/* R03: starts where gap-a ends, going down. */
+#touch-b {
+  left: 100px;
+  top: 80px;
+  width: 80px;
+  height: 30px;
+  background: #d5f5d5;
+}
+#diagonal {
+  left: 300px;
+  top: 100px;
+  width: 80px;
+  height: 40px;
+  background: #eee;
+}
+
+/* R07: 16 px from the left and 12 px from the top. */
+#outer {
+  left: 420px;
+  top: 40px;
+  width: 200px;
+  height: 100px;
+  background: #ddd;
+}
+#inner {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  width: 100px;
+  height: 40px;
+  background: #fff;
+}
+
+/* R08 */
+#fraction {
+  left: 660px;
+  top: 40px;
+  display: flex;
+  gap: 15.9px;
+}
+#fraction i {
+  width: 40px;
+  height: 40px;
+  background: #cde;
+}
+
+#rotated {
+  left: 860px;
+  top: 40px;
+  width: 100px;
+  height: 100px;
+  transform: rotate(45deg);
+  background: #fcc;
+}
+
+/* R09 */
+#paragraph {
+  left: 100px;
+  top: 180px;
+  width: 300px;
+  height: 24px;
+}
+
+#disabled {
+  left: 100px;
+  top: 230px;
+  width: 100px;
+  height: 30px;
+}
+#see-through {
+  left: 216px;
+  top: 230px;
+  width: 100px;
+  height: 30px;
+  pointer-events: none;
+}
+#counter {
+  left: 340px;
+  top: 230px;
+  width: 60px;
+  height: 30px;
+}
+#secret {
+  left: 420px;
+  top: 230px;
+  width: 160px;
+  height: 30px;
+}
+
+#scroller {
+  left: 660px;
+  top: 180px;
+  width: 200px;
+  height: 100px;
+  overflow: auto;
+}
+#scroll-a,
+#scroll-b {
+  width: 100px;
+  height: 30px;
+  margin-bottom: 16px;
+  background: #cde;
+}
+#tall {
+  height: 600px;
+}
+
+#card {
+  left: 100px;
+  top: 290px;
+}
+#frame {
+  left: 420px;
+  top: 290px;
+  width: 200px;
+  height: 80px;
+  border: 0;
+  background: #ffd;
+}
+
+/* Four different values per side, with both box-sizing values. */
+#box-content,
+#box-border {
+  width: 200px;
+  height: 80px;
+  margin: 1px 2px 3px 4px;
+  border: solid #888;
+  border-width: 2px 4px 6px 8px;
+  padding: 5px 10px 15px 20px;
+}
+#box-content {
+  left: 100px;
+  top: 400px;
+  box-sizing: content-box;
+}
+#box-border {
+  left: 380px;
+  top: 400px;
+  box-sizing: border-box;
+}
+
+#flex {
+  left: 620px;
+  top: 400px;
+  width: 300px;
+  height: 60px;
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px 14px;
+  justify-content: center;
+  align-items: flex-end;
+  background: #eef;
+}
+#flex span {
+  flex: 0 1 60px;
+}
+#grid {
+  left: 620px;
+  top: 480px;
+  width: 300px;
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px 20px;
+  background: #efe;
+}
+#open-modal {
+  left: 100px;
+  top: 530px;
+}
+
+#modal {
+  position: fixed;
+  inset: 200px auto auto 400px;
+  width: 300px;
+  height: 160px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#modal button {
+  position: absolute;
+  top: 40px;
+  width: 80px;
+  height: 30px;
+}
+#modal-a {
+  left: 40px;
+}
+#modal-b {
+  left: 144px;
+}

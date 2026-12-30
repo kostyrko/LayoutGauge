@@ -1,0 +1,118 @@
+// The one list of keys. Both the keyboard handler and the help screen use it.
+export type ActionId =
+  | "gap"
+  | "element"
+  | "draw"
+  | "parent"
+  | "child"
+  | "previous"
+  | "next"
+  | "confirm"
+  | "back"
+  | "new"
+  | "target"
+  | "choice"
+  | "align"
+  | "copy"
+  | "copy-ai"
+  | "spacing"
+  | "layout"
+  | "columns"
+  | "baseline"
+  | "guides"
+  | "outline"
+  | "pause"
+  | "bar"
+  | "help";
+
+export interface KeyEntry {
+  /** As KeyboardEvent.key, with "Shift+" in front where needed. Empty for held keys. */
+  key: string;
+  action: ActionId | null;
+  shown: string;
+  text: string;
+}
+
+const entry = (
+  key: string,
+  action: ActionId,
+  text: string,
+  shown = key.toUpperCase(),
+): KeyEntry => ({
+  key,
+  action,
+  shown,
+  text,
+});
+const held = (shown: string, text: string): KeyEntry => ({ key: "", action: null, shown, text });
+
+export const KEY_GROUPS: { title: string; keys: KeyEntry[] }[] = [
+  {
+    title: "Modes",
+    keys: [
+      entry("g", "gap", "Gap: the distance between two elements"),
+      entry("e", "element", "Element: size, position and spacing of one element"),
+      entry("d", "draw", "Draw: a box, or press again for a line"),
+    ],
+  },
+  {
+    title: "Select",
+    keys: [
+      entry("Enter", "confirm", "Select the outlined element, or run the check", "Enter"),
+      entry("ArrowUp", "parent", "Go to the parent", "↑"),
+      entry("ArrowDown", "child", "Go to the first child", "↓"),
+      entry("ArrowLeft", "previous", "Go to the previous sibling", "←"),
+      entry("ArrowRight", "next", "Go to the next sibling", "→"),
+      held("Alt", "Hold and point for a quick distance from the selected element"),
+      held("Shift", "Hold while drawing a line to keep it straight"),
+      entry("n", "new", "Start a new measurement"),
+      entry("Escape", "back", "Go back one step, then close", "Esc"),
+    ],
+  },
+  {
+    title: "Check and copy",
+    keys: [
+      entry("t", "target", "Type a target. Typing a number works too"),
+      entry("m", "choice", "Choose the next distance or edge"),
+      entry("a", "align", "Switch between distance and alignment"),
+      entry("c", "copy", "Copy the result for a ticket"),
+      entry("Shift+c", "copy-ai", "Copy for AI, with selectors", "Shift C"),
+    ],
+  },
+  {
+    title: "Layout",
+    keys: [
+      entry("s", "spacing", "Margins, padding and content size of an element"),
+      entry("f", "layout", "Flex and grid details of an element"),
+      entry("l", "columns", "Column guides"),
+      entry("b", "baseline", "Baseline guides"),
+      entry("Shift+l", "guides", "Guide settings", "Shift L"),
+      entry("o", "outline", "Outline every element by type"),
+    ],
+  },
+  {
+    title: "Ruler",
+    keys: [
+      entry("p", "pause", "Pause, so you can use the page"),
+      entry("h", "bar", "Hide or show the bar and the cards, to reach what is under them"),
+      entry("?", "help", "This help"),
+    ],
+  },
+];
+
+const ENTRIES = KEY_GROUPS.flatMap((group) => group.keys);
+
+export const shownKey = (action: ActionId) =>
+  ENTRIES.find((item) => item.action === action)?.shown ?? "";
+
+export function actionFor(event: KeyboardEvent): ActionId | null {
+  if (event.key === "?") return "help";
+  let key = event.key;
+  if (key.length === 1) {
+    // On a Cyrillic or Greek layout, use the letter printed at that position.
+    const latin = /^[a-z]$/i.test(key) ? key : /^Key([A-Z])$/.exec(event.code)?.[1];
+    if (!latin) return null;
+    key = `${event.shiftKey ? "Shift+" : ""}${latin.toLowerCase()}`;
+  }
+  return ENTRIES.find((item) => item.key === key)?.action ?? null;
+}

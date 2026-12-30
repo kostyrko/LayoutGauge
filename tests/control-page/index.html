@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LayoutProof control page</title>
+    <link rel="stylesheet" href="control.css" />
+    <script src="control.js" defer></script>
+  </head>
+  <body>
+    <!-- Expected numbers are in expected.md. They come from control.css, not from LayoutProof. -->
+    <div class="abs" id="gap-a" data-testid="gap-a">A</div>
+    <div class="abs" id="gap-b" data-testid="gap-b">B</div>
+    <div class="abs" id="touch-b">touch</div>
+    <div class="abs" id="diagonal">diagonal</div>
+
+    <div class="abs" id="outer"><div id="inner">inner</div></div>
+    <div class="abs" id="fraction"><i id="fraction-a"></i><i id="fraction-b"></i></div>
+    <div class="abs" id="rotated">rotated</div>
+    <p class="abs" id="paragraph">Text with <a id="link" href="#followed">the price list</a> inside.</p>
+
+    <button class="abs" id="disabled" type="button" disabled>Disabled</button>
+    <button class="abs" id="see-through" type="button" disabled>No events</button>
+    <button class="abs" id="counter" type="button">0</button>
+    <input class="abs" id="secret" aria-label="Secret" value="secret-form-value" />
+
+    <div class="abs" id="scroller">
+      <div id="scroll-a">1</div>
+      <div id="scroll-b">2</div>
+      <div id="tall"></div>
+    </div>
+
+    <x-card class="abs" id="card"></x-card>
+    <iframe class="abs" id="frame" title="Embedded" src="frame.html"></iframe>
+
+    <div class="abs" id="box-content">content-box</div>
+    <div class="abs" id="box-border">border-box</div>
+    <div class="abs" id="flex"><span id="flex-1">1</span><span id="flex-2">2</span></div>
+    <div class="abs" id="grid"><span id="grid-1">1</span><span>2</span><span>3</span></div>
+
+    <button class="abs" id="open-modal" type="button">Open modal</button>
+    <dialog id="modal">
+      <button id="modal-a" type="button">Cancel</button>
+      <button id="modal-b" type="button">Save</button>
+    </dialog>
+  </body>
+</html>
