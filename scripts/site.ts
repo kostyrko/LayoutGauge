@@ -11,7 +11,7 @@ const read = (path: string) => readFile(join(root, path), "utf8");
 // GitHub Actions sets the current name, so links stay right after the repository is renamed.
 const repo = `https://github.com/${process.env.GITHUB_REPOSITORY ?? "kostyrko/LayoutGauge"}`;
 const site = "https://kostyrko.github.io/LayoutGauge";
-/** Set this when the extension is in the Chrome Web Store and the command is on npm, not before. */
+/** The extension's address in the Chrome Web Store. Set it when Google has approved it, not before. */
 const store = process.env.STORE_URL ?? "";
 
 const GUIDE = [
@@ -121,29 +121,28 @@ async function homePage() {
 const plainPage = async (path: string) =>
   `<div class="document plain"><article>${toHtml(await read(path))}</article></div>`;
 
-/** The install page tells people only what works today, and changes when `store` is set. */
+/** Keeps `{{#name}}…{{/name}}` when the name is true, and `{{^name}}…{{/name}}` when it is false. */
+const choose = (text: string, name: string, on: boolean) =>
+  text.replace(
+    new RegExp(`\\{\\{([#^])${name}\\}\\}\\n?([\\s\\S]*?)\\{\\{/${name}\\}\\}`, "g"),
+    (_, mark, inside) => ((mark === "#") === on ? inside : ""),
+  );
+
+/** The install page tells people only what works today. */
 async function installPage() {
-  const [shown, hidden] = store ? ["released", "soon"] : ["soon", "released"];
   const home = process.env.SITE_URL ?? site;
-  const [command, config] = store
-    ? ["npx -y layoutgauge", { command: "npx", args: ["-y", "layoutgauge", "mcp"] }]
-    : [
-        'node "$PWD/dist-cli/layoutgauge.js"',
-        { command: "node", args: ["/full/path/to/LayoutGauge/dist-cli/layoutgauge.js", "mcp"] },
-      ];
+  const config = { command: "npx", args: ["-y", "layoutgauge", "mcp"] };
   const values: Record<string, string> = {
     repo,
     store,
     zip: `${repo}/releases/latest/download/layoutgauge.zip`,
-    command,
+    command: "npx -y layoutgauge",
     config: JSON.stringify(config, null, 2).replaceAll("\n", "\n    "),
     home: `${home}/`,
     page: `${home}/install.html`,
   };
-  const markdown = (await read("site/install.md"))
-    .replace(new RegExp(`\\{\\{#${hidden}\\}\\}[\\s\\S]*?\\{\\{/${hidden}\\}\\}\\n?`, "g"), "")
-    .replace(new RegExp(`\\{\\{[#/]${shown}\\}\\}`, "g"), "")
-    .replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? "");
+  const text = choose(await read("site/install.md"), "store", store !== "");
+  const markdown = text.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? "");
   return `<div class="document plain"><article>${toHtml(markdown)}</article></div>`;
 }
 

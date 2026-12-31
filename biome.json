@@ -4,6 +4,7 @@
       "**",
       "!!**/dist",
       "!!**/dist-cli",
+      "!!**/npm-package",
       "!!**/_site",
       "!!**/test-results",
       "!!**/playwright-report",

@@ -95,11 +95,13 @@ test("keeps guides that were changed before the saved settings arrived", async (
   await expect(page.locator("layoutgauge-ruler svg .column")).toHaveCount(4);
 });
 
-test("does not offer the store or npm before the release", async ({ page }) => {
+test("does not offer the store before the extension is in it", async ({ page }) => {
   await open(page, "install.html");
   const main = page.getByRole("main");
-  await expect(main).toContainText("LayoutGauge isn't in the Chrome Web Store or on npm yet");
-  await expect(main).not.toContainText("npx -y");
+  await expect(main).toContainText("LayoutGauge isn't in the Chrome Web Store yet");
+  await expect(main).toContainText(
+    "claude mcp add --scope user layoutgauge -- npx -y layoutgauge mcp",
+  );
   await expect(main).not.toContainText("{{");
   await expect(page.locator('a[href*="chromewebstore"]')).toHaveCount(0);
   await expect(main.locator("ol")).toHaveCount(2);
