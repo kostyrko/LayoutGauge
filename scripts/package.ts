@@ -12,10 +12,15 @@ const {
   devDependencies: _devDependencies,
   ...published
 } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+// npm has its own version, because a new one in the repository's package.json releases the extension.
+const own = JSON.parse(await readFile(join(root, "npm/package.json"), "utf8"));
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out);
-await writeFile(join(out, "package.json"), `${JSON.stringify(published, null, 2)}\n`);
+await writeFile(
+  join(out, "package.json"),
+  `${JSON.stringify({ ...published, ...own }, null, 2)}\n`,
+);
 for (const [from, to] of [
   ["dist-cli", "dist-cli"],
   ["npm/README.md", "README.md"],

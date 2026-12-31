@@ -150,7 +150,7 @@ const pages = {
   index: {
     title: "LayoutGauge: check spacing on any web page, yourself or with AI",
     description:
-      "Click two elements and type 16±1, or let your AI assistant measure. Exact numbers from the browser, and the same rules every time.",
+      "Click two elements and type 16±1, or let your AI assistant measure through the MCP server. Exact numbers from the browser, and the same rules every time.",
     content: await homePage(),
   },
   guide: {

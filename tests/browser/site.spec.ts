@@ -97,7 +97,7 @@ test("keeps guides that were changed before the saved settings arrived", async (
 
 test("shows how to connect an AI, with the same lines as the install page", async ({ page }) => {
   await open(page, "index.html");
-  await page.getByRole("link", { name: "Connect your AI" }).click();
+  await page.getByRole("link", { name: "Connect your AI (MCP server)" }).click();
   await expect(page.locator("#ai")).toBeInViewport();
   const commands = await page.locator("#ai pre", { hasText: "mcp add" }).allTextContents();
   expect(commands).toHaveLength(2);

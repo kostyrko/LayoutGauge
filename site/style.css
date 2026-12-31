@@ -393,6 +393,10 @@ figcaption {
   font-weight: 600;
 }
 
+.hero .actions {
+  max-width: none;
+}
+
 /* Guide and reference pages */
 .document {
   display: grid;

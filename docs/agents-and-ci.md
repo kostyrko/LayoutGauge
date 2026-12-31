@@ -6,6 +6,8 @@ You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing el
 
 ## Connect an AI assistant
 
+LayoutGauge has an MCP server, which is the standard way to give an assistant a tool.
+
 **Claude Code:** run this line in your project.
 
 ```bash

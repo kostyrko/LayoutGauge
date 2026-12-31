@@ -6,7 +6,7 @@
   </p>
   <p class="actions">
     <button type="button" class="button" data-start-ruler>Try the ruler on this page</button>
-    <a href="#ai">Connect your AI</a>
+    <a href="#ai">Connect your AI (MCP server)</a>
     <a href="install.html">Install it in Chrome</a>
   </p>
 </section>
@@ -57,6 +57,10 @@
 
 <section id="ai" aria-labelledby="ai-title">
   <h2 id="ai-title">Your AI can miss a few pixels. Give it a ruler.</h2>
+  <p>
+    LayoutGauge has an <strong>MCP server</strong>. MCP is the standard way to give an AI assistant a
+    tool, so Claude Code, Codex, Cursor and others can measure pages themselves.
+  </p>
   <div class="compare">
     <div>
       <h3>Without a measuring tool</h3>
@@ -69,7 +73,7 @@
     <div>
       <h3>With LayoutGauge</h3>
       <ul>
-        <li>It asks one ready tool, through an MCP server, which is how assistants call tools.</li>
+        <li>It asks the MCP server, a ready tool, so there is no script to write.</li>
         <li>It gets the exact gap from the browser, by the same rules every time.</li>
       </ul>
       <p>Ask if Back and Invite above are 16±1 px apart, and the tool answers:</p>
@@ -78,10 +82,10 @@
   </div>
   <div class="compare">
     <div>
-      <h3>Connect it with one line</h3>
+      <h3>Connect the MCP server with one line</h3>
       <p>
-        It comes from <a href="https://www.npmjs.com/package/layoutgauge">npm</a>, with nothing to
-        build and no account. You need Node.js 22 or newer and Chrome.
+        It is in the <a href="https://www.npmjs.com/package/layoutgauge">npm package</a>, with nothing
+        to build and no account. You need Node.js 22 or newer and Chrome.
       </p>
       <p class="label">Claude Code</p>
       <pre>claude mcp add --scope user layoutgauge -- npx -y layoutgauge mcp</pre>
@@ -94,8 +98,8 @@
     <div>
       <h3>Check again after every change</h3>
       <p>
-        Keep your checks in a file in your project. Your AI, you or CI can run them all with one
-        command, which needs no AI.
+        The same package has a command. Keep your checks in a file in your project, and you or CI can
+        run them all without an AI. The MCP server can run them too.
       </p>
       <pre>npx -y layoutgauge run --url http://localhost:3000</pre>
       <p>
