@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.0",
   "description": "MCP server that lets AI assistants measure spacing on web pages, and a command that runs saved checks by hand or in CI. Exact numbers from the browser, the same rules every time.",
   "keywords": [
     "mcp",
