@@ -1,12 +1,12 @@
 <section class="hero">
   <h1>Is that gap really 16 px?</h1>
   <p class="lead">
-    Click two elements on any web page and type <code>16±1</code>. LayoutGauge tells you whether the
-    spacing passes, and by how much it misses. Your AI or your tests can check it again any time, by
-    the same rules.
+    Click two elements on any web page and type <code>16±1</code>, or ask your AI to check. You both
+    get the exact gap and a clear pass or fail, by the same rules.
   </p>
   <p class="actions">
     <button type="button" class="button" data-start-ruler>Try the ruler on this page</button>
+    <a href="#ai">Connect your AI</a>
     <a href="install.html">Install it in Chrome</a>
   </p>
 </section>
@@ -55,6 +55,58 @@
   </div>
 </section>
 
+<section id="ai" aria-labelledby="ai-title">
+  <h2 id="ai-title">Your AI can miss a few pixels. Give it a ruler.</h2>
+  <div class="compare">
+    <div>
+      <h3>Without a measuring tool</h3>
+      <ul>
+        <li>An AI often checks a layout from a screenshot, where a few pixels are easy to miss.</li>
+        <li>To be exact, it has to write a measuring script, often again for the next check.</li>
+        <li>Those scripts can differ, so the same gap can be judged in different ways.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>With LayoutGauge</h3>
+      <ul>
+        <li>It asks one ready tool, through an MCP server, which is how assistants call tools.</li>
+        <li>It gets the exact gap from the browser, by the same rules every time.</li>
+      </ul>
+      <p>Ask if Back and Invite above are 16±1 px apart, and the tool answers:</p>
+      <pre>Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too large</pre>
+    </div>
+  </div>
+  <div class="compare">
+    <div>
+      <h3>Connect it with one line</h3>
+      <p>
+        It comes from <a href="https://www.npmjs.com/package/layoutgauge">npm</a>, with nothing to
+        build and no account. You need Node.js 22 or newer and Chrome.
+      </p>
+      <p class="label">Claude Code</p>
+      <pre>claude mcp add --scope user layoutgauge -- npx -y layoutgauge mcp</pre>
+      <p class="label">Codex</p>
+      <pre>codex mcp add layoutgauge -- npx -y layoutgauge mcp</pre>
+      <p>
+        <a href="install.html#2-connect-an-ai-assistant-optional">Cursor and other assistants</a>
+      </p>
+    </div>
+    <div>
+      <h3>Check again after every change</h3>
+      <p>
+        Keep your checks in a file in your project. Your AI, you or CI can run them all with one
+        command, which needs no AI.
+      </p>
+      <pre>npx -y layoutgauge run --url http://localhost:3000</pre>
+      <p>
+        In the extension, <kbd>Shift</kbd> <kbd>K</kbd> copies a gap you checked as an entry for that file.
+        <a href="{{repo}}/blob/HEAD/docs/agents-and-ci.md#your-first-saved-check">Try a saved check</a>
+      </p>
+    </div>
+  </div>
+  <p>Prefer to click? The extension works on its own, without npm or AI.</p>
+</section>
+
 <section aria-labelledby="why-title">
   <h2 id="why-title">You set the rule once. Anyone can check it again.</h2>
   <div class="people">
@@ -76,10 +128,6 @@
       </p>
     </div>
   </div>
-  <p>
-    You can also save your checks in a file and run them all with one command, by hand or in CI after
-    every change. <a href="{{repo}}/blob/HEAD/docs/agents-and-ci.md#your-first-saved-check">Try a saved check</a>
-  </p>
 </section>
 
 <section aria-labelledby="steps-title">
@@ -116,33 +164,6 @@
       {{recording:copy-a-result}}
     </li>
   </ol>
-</section>
-
-<section aria-labelledby="ai-title">
-  <h2 id="ai-title">Your AI can miss a few pixels. Give it a ruler.</h2>
-  <div class="compare">
-    <div>
-      <h3>Without a measuring tool</h3>
-      <ul>
-        <li>An AI often checks a layout from a screenshot, where a few pixels are easy to miss.</li>
-        <li>To be exact, it has to write a measuring script, often again for the next check.</li>
-        <li>Those scripts can differ, so the same gap can be judged in different ways.</li>
-      </ul>
-    </div>
-    <div>
-      <h3>With LayoutGauge</h3>
-      <ul>
-        <li>It asks one ready tool, through an MCP server, which is how assistants call tools.</li>
-        <li>It gets the exact gap from the browser, by the same rules every time.</li>
-      </ul>
-      <p>Its answer for Back and Invite at the top of this page:</p>
-      <pre>Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too large</pre>
-    </div>
-  </div>
-  <p>
-    This part is optional. One line connects your assistant, and there is nothing to build.
-    <a href="install.html#2-connect-an-ai-assistant-optional">Connect your assistant</a>
-  </p>
 </section>
 
 <section aria-labelledby="people-title">
@@ -208,11 +229,6 @@
     </p>
     <p class="actions"><a href="install.html">How to install it</a></p>
     <p>It runs only on the page where you open it, and <a href="privacy.html">sends nothing anywhere</a>.</p>
-    <p>
-      Later, you can also
-      <a href="install.html#2-connect-an-ai-assistant-optional">let your AI assistant measure</a>. That
-      part is optional.
-    </p>
   </div>
   <div>
     <h2>Planned</h2>

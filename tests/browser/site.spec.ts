@@ -95,6 +95,16 @@ test("keeps guides that were changed before the saved settings arrived", async (
   await expect(page.locator("layoutgauge-ruler svg .column")).toHaveCount(4);
 });
 
+test("shows how to connect an AI, with the same lines as the install page", async ({ page }) => {
+  await open(page, "index.html");
+  await page.getByRole("link", { name: "Connect your AI" }).click();
+  await expect(page.locator("#ai")).toBeInViewport();
+  const commands = await page.locator("#ai pre", { hasText: "mcp add" }).allTextContents();
+  expect(commands).toHaveLength(2);
+  await open(page, "install.html");
+  for (const command of commands) await expect(page.getByRole("main")).toContainText(command);
+});
+
 test("does not offer the store before the extension is in it", async ({ page }) => {
   await open(page, "install.html");
   const main = page.getByRole("main");

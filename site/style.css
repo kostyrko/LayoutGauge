@@ -386,6 +386,11 @@ figcaption {
 }
 .compare pre {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compare .label {
+  margin-bottom: -12px;
+  font-weight: 600;
 }
 
 /* Guide and reference pages */
