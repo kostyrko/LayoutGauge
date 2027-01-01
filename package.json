@@ -1,19 +1,7 @@
 {
   "name": "layoutgauge",
   "version": "1.0.0",
-  "description": "Check spacing on web pages from the command line, CI or an AI assistant: exact numbers from the browser, the same rules every time, and no measuring script to write.",
-  "keywords": [
-    "spacing",
-    "layout",
-    "measure",
-    "pixel",
-    "css",
-    "visual-testing",
-    "mcp",
-    "mcp-server",
-    "ai-agents",
-    "playwright"
-  ],
+  "description": "Measure and check spacing on web pages: a Chrome extension, an MCP server for AI assistants and a command for saved checks.",
   "license": "MIT",
   "homepage": "https://kostyrko.github.io/LayoutGauge/",
   "repository": {

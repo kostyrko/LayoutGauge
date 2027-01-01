@@ -34,7 +34,7 @@ That's all you need to measure, check and copy results. The extension runs only 
 
 ## 2. Connect an AI assistant (optional)
 
-Your assistant can then check spacing itself:
+This connects the LayoutGauge MCP server. MCP is the standard way to give an assistant a tool, so it can then check spacing itself:
 
 - **Exact:** real numbers from the browser, not guesses from a screenshot.
 - **Consistent:** the same rules as in the extension, and a clear result every time.

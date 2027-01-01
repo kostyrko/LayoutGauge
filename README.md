@@ -2,6 +2,8 @@
 
 Click two elements on any web page, type `16±1`, and see whether the spacing passes. Then copy the result into a ticket or give it to an AI assistant.
 
+LayoutGauge is a Chrome extension, and also an **MCP server** that lets AI assistants such as Claude Code and Codex measure pages themselves.
+
 You point at a gap and set the target once. After that, you, an AI assistant or an automated test can check it again:
 
 - **Exact:** real numbers from the browser, not guesses from a screenshot.
@@ -10,7 +12,7 @@ You point at a gap and set the target once. After that, you, an AI assistant or 
 
 ![The target 16±1 is typed and the result is Fail, 3.5 px too large](docs/guide/images/check-a-target.gif)
 
-LayoutGauge is a Chrome extension for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. You download the extension from GitHub, because it is not in the Chrome Web Store yet. The extra part is [on npm](https://www.npmjs.com/package/layoutgauge).
+The extension is for testers, designers and developers, and it needs no AI. Checking through an assistant, the command line or CI is an optional extra. You download the extension from GitHub, because it is not in the Chrome Web Store yet. The extra part is an MCP server and a command, both in one [npm package](https://www.npmjs.com/package/layoutgauge).
 
 - [Website](https://kostyrko.github.io/LayoutGauge/): try the ruler without installing it
 - [User guide](docs/guide/README.md)
@@ -19,7 +21,17 @@ LayoutGauge is a Chrome extension for testers, designers and developers, and it 
 - [Privacy](PRIVACY.md): nothing leaves your computer
 - [Changelog](CHANGELOG.md)
 
-## Why give an AI a ruler?
+## Connect your AI with the MCP server
+
+MCP is the standard way to give an AI assistant a tool. This line connects Claude Code:
+
+```bash
+claude mcp add --scope user layoutgauge -- npx -y layoutgauge mcp
+```
+
+The server comes from the [npm package](https://www.npmjs.com/package/layoutgauge), so there is nothing to build. The [install page](https://kostyrko.github.io/LayoutGauge/install.html) has the lines for Codex and Cursor. The same package has a command that runs [saved checks](docs/agents-and-ci.md) without an AI.
+
+### Why give an AI a ruler?
 
 | Without a measuring tool                                                            | With LayoutGauge                                                     |
 | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -89,7 +101,8 @@ The extension has no runtime libraries. The command uses `playwright-core` to dr
 
 1. Set the new version in `package.json`, `package-lock.json` and `public/manifest.json`, and describe it in the [changelog](CHANGELOG.md) under `## <version> (<date>)`.
 2. Merge it into the default branch. The [release workflow](.github/workflows/release.yml) runs the tests, then publishes a GitHub release with the changelog text and the ZIP. It does nothing when the version already has a release, and stops when the changelog has no date for it.
-3. For npm, run `npm run package`, then `npm publish layoutgauge-<version>.tgz`. The package has its own README in `npm/`.
+
+The npm package has its own version, description and README in `npm/`, so it can change without a new release of the extension. Set the version in `npm/package.json`, run `npm run package`, then `npm publish layoutgauge-<version>.tgz`.
 
 ### Permissions
 

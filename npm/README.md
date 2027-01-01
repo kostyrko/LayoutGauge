@@ -1,6 +1,6 @@
 # LayoutGauge
 
-Check spacing on web pages from the command line, in CI, or through an AI assistant.
+An MCP server that lets AI assistants measure spacing on web pages, and a command that runs saved checks by hand or in CI.
 
 - **Exact:** real numbers from the browser, not guesses from a screenshot.
 - **Consistent:** the same rules and a clear result every time.
@@ -10,7 +10,7 @@ A real answer: `Fail: gap is 19.5 px, expected 16±1 px, so it is 3.5 px too lar
 
 You need [Node.js](https://nodejs.org) 22 or newer and Google Chrome. Nothing else has to be installed first.
 
-## Let your AI assistant measure
+## Connect the MCP server
 
 Claude Code:
 

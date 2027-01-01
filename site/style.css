@@ -386,6 +386,15 @@ figcaption {
 }
 .compare pre {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compare .label {
+  margin-bottom: -12px;
+  font-weight: 600;
+}
+
+.hero .actions {
+  max-width: none;
 }
 
 /* Guide and reference pages */
